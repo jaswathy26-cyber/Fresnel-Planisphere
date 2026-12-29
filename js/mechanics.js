@@ -1,0 +1,186 @@
+/**
+ * Core game mechanics: ring rotation, beam propagation, constellations,
+ * polarity circuits, hazards, and win/lose evaluation.
+ */
+window.FP = window.FP || {};
+
+FP.Mechanics = {
+  normalizeNotch(notch) {
+    const n = FP.Config.NOTCH_COUNT;
+    return ((notch % n) + n) % n;
+  },
+
+  rotateRing(ringIndex, delta) {
+    const S = FP.State;
+    if (S.status !== "playing") return;
+    if (ringIndex < 0 || ringIndex >= S.rings.length) return;
+
+    // Save undo snapshot
+    S.undoStack.push(S.rings.map((r) => r.rotation));
+
+    const ring = S.rings[ringIndex];
+    ring.rotation = this.normalizeNotch(ring.rotation + delta);
+
+    if (ring.linkedTo) {
+      const target = S.rings[ring.linkedTo.ringIndex];
+      if (target) {
+        target.rotation = this.normalizeNotch(
+          target.rotation + delta * ring.linkedTo.ratio
+        );
+      }
+    }
+
+    S.moves += 1;
+    this.evaluate();
+  },
+
+  undo() {
+    const S = FP.State;
+    if (S.status !== "playing" || S.undoStack.length === 0) return;
+
+    const prev = S.undoStack.pop();
+    prev.forEach((rot, idx) => {
+      if (S.rings[idx]) S.rings[idx].rotation = rot;
+    });
+    S.moves = Math.max(0, S.moves - 1);
+    this.evaluate();
+  },
+
+  evaluate() {
+    const S = FP.State;
+    const N = FP.Config.NOTCH_COUNT;
+
+    // Reset dynamic states
+    S.beams = [];
+    S.constellations.forEach((c) => {
+      c.complete = false;
+      c.nodes.forEach((n) => {
+        n.lit = false;
+      });
+    });
+    S.polarityBlocks.forEach((b) => {
+      b.powered = false;
+    });
+
+    // Propagate radial beams from the central beacon across all 12 notches
+    for (let notch = 0; notch < N; notch++) {
+      let polarity = FP.Config.POLARITY.NEUTRAL;
+      let blocked = false;
+      let maxRingReached = -1;
+
+      for (let rIdx = 0; rIdx < S.rings.length; rIdx++) {
+        const ring = S.rings[rIdx];
+        const localNotch = this.normalizeNotch(notch - ring.rotation);
+        const aperture = ring.apertures.find((a) => a.notch === localNotch);
+
+        if (!aperture) {
+          blocked = true;
+          break;
+        }
+
+        // Check mist hazard
+        const hasMist = S.hazards.some(
+          (h) => h.type === "mist" && h.ringIndex === rIdx && h.notch === notch
+        );
+        if (hasMist) {
+          blocked = true;
+          break;
+        }
+
+        if (aperture.filter !== FP.Config.POLARITY.NEUTRAL) {
+          if (
+            polarity !== FP.Config.POLARITY.NEUTRAL &&
+            polarity !== aperture.filter
+          ) {
+            // Opposite filters cancel to neutral
+            polarity = FP.Config.POLARITY.NEUTRAL;
+          } else {
+            polarity = aperture.filter;
+          }
+        }
+
+        maxRingReached = rIdx;
+
+        // Light up any constellation node at (rIdx, notch)
+        S.constellations.forEach((c) => {
+          c.nodes.forEach((node) => {
+            if (node.ringIndex === rIdx && node.notch === notch) {
+              node.lit = true;
+            }
+          });
+        });
+      }
+
+      if (maxRingReached >= 0) {
+        S.beams.push({
+          notch,
+          polarity,
+          maxRingReached,
+          reachedOuter: !blocked
+        });
+      }
+
+      // Power polarity blocks on the outer chamber if beam reached outer edge
+      if (!blocked) {
+        S.polarityBlocks.forEach((block) => {
+          if (block.notch === notch) {
+            if (
+              polarity === block.polarity ||
+              polarity === FP.Config.POLARITY.NEUTRAL
+            ) {
+              block.powered = true;
+            } else {
+              // Mismatched polarity triggers a surge
+              S.surges = Math.min(FP.Config.MAX_SURGES, S.surges + 1);
+            }
+          }
+        });
+      }
+    }
+
+    // Check constellation completion
+    let completedConstellations = 0;
+    S.constellations.forEach((c) => {
+      c.complete = c.nodes.every((n) => n.lit);
+      if (c.complete) completedConstellations += 1;
+    });
+
+    // Check opposite polarity pairs (+ and - both powered)
+    const posPowered = S.polarityBlocks.filter(
+      (b) => b.polarity === FP.Config.POLARITY.POSITIVE && b.powered
+    ).length;
+    const negPowered = S.polarityBlocks.filter(
+      (b) => b.polarity === FP.Config.POLARITY.NEGATIVE && b.powered
+    ).length;
+    const polarityPairs = Math.min(posPowered, negPowered);
+
+    // Update Sky Portals
+    S.portals.forEach((p) => {
+      p.active =
+        completedConstellations >= p.requiredConstellations &&
+        polarityPairs >= p.requiredPolarityPairs;
+    });
+
+    // Check lose condition
+    if (S.surges >= FP.Config.MAX_SURGES) {
+      S.status = "lost";
+    }
+  },
+
+  update(dt) {
+    const S = FP.State;
+    if (S.status !== "playing") return;
+
+    const allPortalsActive =
+      S.portals.length > 0 && S.portals.every((p) => p.active);
+
+    if (allPortalsActive) {
+      S.portalChargeTimer += dt;
+      if (S.portalChargeTimer >= FP.Config.PORTAL_STABILIZE_SECONDS) {
+        S.status = "won";
+      }
+    } else {
+      S.portalChargeTimer = 0;
+    }
+  }
+};

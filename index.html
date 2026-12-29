@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresnel Planisphere</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-container">
+    <header id="hud-top">
+      <div class="hud-group">
+        <span class="hud-label">CHAMBER</span>
+        <span id="hud-level" class="hud-value">1 — The Foundation</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">MOVES</span>
+        <span id="hud-moves" class="hud-value">0</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">SURGES</span>
+        <span id="hud-surges" class="hud-value">0 / 3</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">PORTALS</span>
+        <span id="hud-portals" class="hud-value">0 / 1</span>
+      </div>
+    </header>
+
+    <main id="canvas-wrapper">
+      <canvas id="game-canvas" width="900" height="700"></canvas>
+      <div id="status-banner" class="hidden"></div>
+    </main>
+
+    <footer id="hud-bottom">
+      <div class="controls-hint">
+        <span><strong>Click / W·S</strong> Select Ring</span>
+        <span><strong>Drag / A·D / Scroll</strong> Rotate</span>
+        <span><strong>Z</strong> Undo</span>
+        <span><strong>R</strong> Reset</span>
+        <span><strong>Tab</strong> Constellations</span>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-undo" type="button">Undo</button>
+        <button id="btn-reset" type="button">Reset</button>
+        <button id="btn-next" type="button" class="hidden">Next Chamber</button>
+      </div>
+    </footer>
+  </div>
+
+  <script defer src="js/config.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/mechanics.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/input.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

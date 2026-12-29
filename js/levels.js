@@ -1,0 +1,147 @@
+/**
+ * Level definitions and level management for Fresnel Planisphere.
+ */
+window.FP = window.FP || {};
+
+FP.Levels = {
+  data: [
+    {
+      id: 1,
+      name: "1 — The Foundation",
+      description: "Align the inner star-wheel apertures to bridge the Amber (+) and Cyan (-) blocks and ignite the Sky Portal.",
+      rings: [
+        {
+          rotation: 2,
+          apertures: [
+            { notch: 0, filter: "positive" },
+            { notch: 6, filter: "negative" }
+          ]
+        },
+        {
+          rotation: 4,
+          apertures: [
+            { notch: 0, filter: "neutral" },
+            { notch: 6, filter: "neutral" }
+          ]
+        }
+      ],
+      constellations: [
+        {
+          id: "beacon_axis",
+          name: "The Beacon Axis",
+          nodes: [
+            { ringIndex: 0, notch: 0 },
+            { ringIndex: 1, notch: 0 },
+            { ringIndex: 0, notch: 6 },
+            { ringIndex: 1, notch: 6 }
+          ]
+        }
+      ],
+      polarityBlocks: [
+        { notch: 0, polarity: "positive" },
+        { notch: 6, polarity: "negative" }
+      ],
+      portals: [
+        { notch: 3, requiredConstellations: 1, requiredPolarityPairs: 1 }
+      ],
+      hazards: []
+    },
+    {
+      id: 2,
+      name: "2 — The Brass Works",
+      description: "Geared rings rotate together. Watch for opposite-polarity alignment.",
+      rings: [
+        {
+          rotation: 1,
+          linkedTo: { ringIndex: 1, ratio: -1 },
+          apertures: [
+            { notch: 0, filter: "positive" },
+            { notch: 4, filter: "negative" },
+            { notch: 8, filter: "neutral" }
+          ]
+        },
+        {
+          rotation: 5,
+          apertures: [
+            { notch: 2, filter: "neutral" },
+            { notch: 6, filter: "neutral" },
+            { notch: 10, filter: "neutral" }
+          ]
+        },
+        {
+          rotation: 0,
+          apertures: [
+            { notch: 2, filter: "positive" },
+            { notch: 6, filter: "negative" }
+          ]
+        }
+      ],
+      constellations: [
+        {
+          id: "brass_triad",
+          name: "Brass Triad",
+          nodes: [
+            { ringIndex: 0, notch: 2 },
+            { ringIndex: 1, notch: 2 },
+            { ringIndex: 2, notch: 2 }
+          ]
+        }
+      ],
+      polarityBlocks: [
+        { notch: 2, polarity: "positive" },
+        { notch: 6, polarity: "negative" }
+      ],
+      portals: [
+        { notch: 9, requiredConstellations: 1, requiredPolarityPairs: 1 }
+      ],
+      hazards: [
+        { type: "mist", ringIndex: 1, notch: 10 }
+      ]
+    }
+  ],
+
+  load(index) {
+    const clamped = Math.max(0, Math.min(index, this.data.length - 1));
+    const template = this.data[clamped];
+    const S = FP.State;
+
+    S.levelIndex = clamped;
+    S.selectedRing = 0;
+    S.moves = 0;
+    S.surges = 0;
+    S.portalChargeTimer = 0;
+    S.status = "playing";
+    S.undoStack = [];
+
+    S.rings = template.rings.map((r) => ({
+      rotation: r.rotation,
+      linkedTo: r.linkedTo ? { ...r.linkedTo } : null,
+      apertures: r.apertures.map((a) => ({ ...a }))
+    }));
+
+    S.constellations = template.constellations.map((c) => ({
+      id: c.id,
+      name: c.name,
+      complete: false,
+      nodes: c.nodes.map((n) => ({ ...n, lit: false }))
+    }));
+
+    S.polarityBlocks = template.polarityBlocks.map((b) => ({
+      ...b,
+      powered: false
+    }));
+
+    S.portals = template.portals.map((p) => ({
+      ...p,
+      active: false
+    }));
+
+    S.hazards = template.hazards.map((h) => ({ ...h }));
+
+    FP.Mechanics.evaluate();
+  },
+
+  current() {
+    return this.data[FP.State.levelIndex];
+  }
+};
