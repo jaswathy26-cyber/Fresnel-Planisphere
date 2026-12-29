@@ -38,26 +38,43 @@ FP.Input = {
   },
 
   onMouseDown(e, canvas) {
+    if (FP.State.status !== "playing") return;
     const pos = this.getCanvasCoords(e, canvas);
+    const S = FP.State;
 
-    // Check if player clicked an independent prism node first
-    const clickedNode = FP.State.prismNodes.find(
-      (n) => Math.hypot(pos.x - n.position.x, pos.y - n.position.y) <= n.size + 4
+    // 1. Check if player clicked a prism node
+    const pIdx = S.prismNodes.findIndex(
+      (n) => Math.hypot(pos.x - n.position.x, pos.y - n.position.y) <= n.size + 6
     );
-    if (clickedNode) {
-      clickedNode.rotate(Math.PI / 2);
+    if (pIdx !== -1) {
+      S.selectedType = "prism";
+      S.selectedIndex = pIdx;
+      S.prismNodes[pIdx].rotate(Math.PI / 2);
       FP.Mechanics.evaluate();
       return;
     }
 
+    // 2. Check if player clicked a polarity block on the outer chamber
+    const bIdx = S.polarityBlocks.findIndex((b) => {
+      const a = (b.notch / FP.Config.NOTCH_COUNT) * Math.PI * 2 - Math.PI / 2;
+      const bx = FP.Config.CENTER_X + Math.cos(a) * FP.Config.OUTER_CHAMBER_RADIUS;
+      const by = FP.Config.CENTER_Y + Math.sin(a) * FP.Config.OUTER_CHAMBER_RADIUS;
+      return Math.hypot(pos.x - bx, pos.y - by) <= 20;
+    });
+    if (bIdx !== -1) {
+      S.selectedType = "polarity";
+      S.selectedIndex = bIdx;
+      return;
+    }
+
+    // 3. Otherwise select closest ring within threshold
     const dx = pos.x - FP.Config.CENTER_X;
     const dy = pos.y - FP.Config.CENTER_Y;
     const dist = Math.hypot(dx, dy);
 
-    // Select closest ring within threshold
     let bestRing = -1;
     let bestDiff = Infinity;
-    FP.State.rings.forEach((_, idx) => {
+    S.rings.forEach((_, idx) => {
       const diff = Math.abs(dist - FP.Config.RING_RADII[idx]);
       if (diff < FP.Config.RING_THICKNESS * 0.7 && diff < bestDiff) {
         bestDiff = diff;
@@ -66,7 +83,9 @@ FP.Input = {
     });
 
     if (bestRing !== -1) {
-      FP.State.selectedRing = bestRing;
+      S.selectedType = "ring";
+      S.selectedIndex = bestRing;
+      S.selectedRing = bestRing;
       this.isDragging = true;
       this.dragStartAngle = Math.atan2(dy, dx);
     }
@@ -91,24 +110,65 @@ FP.Input = {
     }
   },
 
+  cycleSelection() {
+    const S = FP.State;
+    const items = [];
+    S.rings.forEach((_, i) => items.push({ type: "ring", index: i }));
+    S.prismNodes.forEach((_, i) => items.push({ type: "prism", index: i }));
+    S.polarityBlocks.forEach((_, i) => items.push({ type: "polarity", index: i }));
+    if (items.length === 0) return;
+
+    const cur = items.findIndex(
+      (it) => it.type === S.selectedType && it.index === S.selectedIndex
+    );
+    const next = items[(cur + 1) % items.length];
+    S.selectedType = next.type;
+    S.selectedIndex = next.index;
+    if (next.type === "ring") S.selectedRing = next.index;
+  },
+
+  actOnSelection(dir) {
+    const S = FP.State;
+    if (S.selectedType === "ring") {
+      FP.Mechanics.rotateRing(S.selectedIndex, dir);
+    } else if (S.selectedType === "prism" && S.prismNodes[S.selectedIndex]) {
+      S.prismNodes[S.selectedIndex].rotate((dir * Math.PI) / 2);
+      FP.Mechanics.evaluate();
+    } else if (S.selectedType === "polarity" && S.polarityBlocks[S.selectedIndex]) {
+      const block = S.polarityBlocks[S.selectedIndex];
+      block.notch = FP.Mechanics.normalizeNotch(block.notch + dir);
+      FP.Mechanics.evaluate();
+    }
+  },
+
   onKeyDown(e) {
     const S = FP.State;
     const key = e.key.toLowerCase();
 
-    if (key === "q" || key === "a" || e.key === "ArrowLeft") {
-      FP.Mechanics.rotateRing(S.selectedRing, -1);
+    if (key === "r") {
+      FP.Levels.load(S.levelIndex);
+      return;
+    }
+    if (S.status !== "playing" || this.isDragging) return;
+
+    if (e.key === "Tab") {
+      e.preventDefault();
+      this.cycleSelection();
+    } else if (key === "q" || key === "a" || e.key === "ArrowLeft") {
+      this.actOnSelection(-1);
     } else if (key === "e" || key === "d" || e.key === "ArrowRight") {
-      FP.Mechanics.rotateRing(S.selectedRing, 1);
+      this.actOnSelection(1);
     } else if (key === "w" || e.key === "ArrowUp") {
+      S.selectedType = "ring";
       S.selectedRing = Math.min(S.rings.length - 1, S.selectedRing + 1);
+      S.selectedIndex = S.selectedRing;
     } else if (key === "s" || e.key === "ArrowDown") {
+      S.selectedType = "ring";
       S.selectedRing = Math.max(0, S.selectedRing - 1);
+      S.selectedIndex = S.selectedRing;
     } else if (key === "z") {
       FP.Mechanics.undo();
-    } else if (key === "r") {
-      FP.Levels.load(S.levelIndex);
-    } else if (e.key === "Tab") {
-      e.preventDefault();
+    } else if (key === "c") {
       S.showConstellationOverlay = !S.showConstellationOverlay;
     }
   }

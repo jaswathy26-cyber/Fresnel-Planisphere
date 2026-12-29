@@ -49,6 +49,8 @@ FP.Config = {
 FP.State = {
   levelIndex: 0,
   selectedRing: 0,
+  selectedType: "ring", // "ring" | "prism" | "polarity"
+  selectedIndex: 0,
   moves: 0,
   surges: 0,
   showConstellationOverlay: false,

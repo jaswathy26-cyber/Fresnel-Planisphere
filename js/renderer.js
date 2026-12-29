@@ -351,11 +351,20 @@ FP.Renderer = {
   },
 
   drawPrismNodes(ctx, cfg, S) {
-    S.prismNodes.forEach((node) => {
+    S.prismNodes.forEach((node, idx) => {
       const { x, y } = node.position;
       const color = this.getPolarityColor(node.polarity);
       const isAligned = node.alignmentStatus === "aligned";
       const isActive = node.activationState === "active";
+      const isSelected = S.selectedType === "prism" && S.selectedIndex === idx;
+
+      if (isSelected) {
+        ctx.beginPath();
+        ctx.arc(x, y, node.size + 6, 0, Math.PI * 2);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
 
       ctx.save();
       ctx.translate(x, y);
@@ -438,12 +447,21 @@ FP.Renderer = {
   },
 
   drawPolarityBlocks(ctx, cfg, S) {
-    S.polarityBlocks.forEach((block) => {
+    S.polarityBlocks.forEach((block, idx) => {
       const a = this.notchToAngle(block.notch);
       const r = cfg.OUTER_CHAMBER_RADIUS;
       const x = cfg.CENTER_X + Math.cos(a) * r;
       const y = cfg.CENTER_Y + Math.sin(a) * r;
       const color = this.getPolarityColor(block.polarity);
+      const isSelected = S.selectedType === "polarity" && S.selectedIndex === idx;
+
+      if (isSelected) {
+        ctx.beginPath();
+        ctx.arc(x, y, 21, 0, Math.PI * 2);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
 
       ctx.beginPath();
       ctx.arc(x, y, 16, 0, Math.PI * 2);
