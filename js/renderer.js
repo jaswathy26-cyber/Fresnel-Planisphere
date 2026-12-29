@@ -54,6 +54,28 @@ FP.Renderer = {
     this.drawHazards(ctx, cfg, S);
     this.drawSeaFogBand(ctx, cfg, S);
     this.drawBeaconCore(ctx, cfg);
+
+    if (S.levelIndex === 0 && S.status === "playing") {
+      ctx.save();
+      ctx.fillStyle = "rgba(8, 16, 24, 0.78)";
+      ctx.strokeStyle = "rgba(201, 158, 82, 0.45)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(cfg.CENTER_X - 270, 18, 540, 28, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#e6eef5";
+      ctx.font = "12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(
+        "Click a ring (or W/S) to select • Q/E or Drag to rotate • Click diamond prisms to align",
+        cfg.CENTER_X,
+        32
+      );
+      ctx.restore();
+    }
   },
 
   drawBackground(ctx, cfg) {

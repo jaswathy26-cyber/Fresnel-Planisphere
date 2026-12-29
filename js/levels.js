@@ -37,16 +37,13 @@ FP.Levels = {
           ]
         }
       ],
-      polarityBlocks: [
-        { notch: 0, polarity: "positive" },
-        { notch: 6, polarity: "negative" }
-      ],
+      polarityBlocks: [],
       prismNodes: [
         { id: "p1", ringIndex: 0, notch: 0, rotationAngle: Math.PI / 2, targetAngle: 0, polarity: "positive" },
-        { id: "p2", ringIndex: 1, notch: 6, rotationAngle: 0, targetAngle: 0, polarity: "negative" }
+        { id: "p2", ringIndex: 1, notch: 6, rotationAngle: Math.PI / 2, targetAngle: 0, polarity: "negative" }
       ],
       portals: [
-        { notch: 3, requiredConstellations: 1, requiredPolarityPairs: 1 }
+        { notch: 3, requiredConstellations: 1, requiredPolarityPairs: 0 }
       ],
       hazards: []
     },

@@ -342,12 +342,17 @@ FP.Mechanics = {
       Math.min(posPowered, negPowered)
     );
 
-    // Update Sky Portals: require all required constellations AND stable optical bridges
+    // Update Sky Portals: require all required constellations, prism alignment, & stable bridges
     const stableBridges = (S.opticalBridges || []).filter((br) => br.stable).length;
+    const allPrismsAligned =
+      S.prismNodes.length === 0 ||
+      S.prismNodes.every((n) => n.alignmentStatus === "aligned");
+
     S.portals.forEach((p) => {
       const reqConst = p.requiredConstellations || 0;
       const reqBridges = p.requiredPolarityPairs || 0;
       p.active =
+        allPrismsAligned &&
         completedConstellations >= reqConst &&
         Math.max(stableBridges, polarityPairs) >= reqBridges;
     });
