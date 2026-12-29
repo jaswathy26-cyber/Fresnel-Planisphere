@@ -244,41 +244,87 @@ FP.Renderer = {
   },
 
   drawRings(ctx, cfg, S) {
+    const symbols = ["☉", "☽", "✦", "♄"];
+
     S.rings.forEach((ring, rIdx) => {
       const radius = cfg.RING_RADII[rIdx];
       const isSelected = rIdx === S.selectedRing;
+      const rotAngle = (ring.rotation / cfg.NOTCH_COUNT) * Math.PI * 2;
 
-      // Brass ring track
+      ctx.save();
+      ctx.translate(cfg.CENTER_X, cfg.CENTER_Y);
+      ctx.rotate(rotAngle);
+
+      // Brass star-wheel mask body
       ctx.beginPath();
-      ctx.arc(cfg.CENTER_X, cfg.CENTER_Y, radius, 0, Math.PI * 2);
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
       ctx.strokeStyle = isSelected
         ? cfg.COLORS.BRASS_HIGHLIGHT
         : cfg.COLORS.BRASS_DARK;
       ctx.lineWidth = cfg.RING_THICKNESS;
       ctx.stroke();
 
-      // Inner/outer border
-      ctx.beginPath();
-      ctx.arc(cfg.CENTER_X, cfg.CENTER_Y, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = isSelected ? cfg.COLORS.BRASS : "rgba(201,158,82,0.35)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      // Inner & outer circular pattern rims
+      [radius - cfg.RING_THICKNESS * 0.5, radius + cfg.RING_THICKNESS * 0.5].forEach(
+        (rimR) => {
+          ctx.beginPath();
+          ctx.arc(0, 0, rimR, 0, Math.PI * 2);
+          ctx.strokeStyle = isSelected
+            ? cfg.COLORS.BRASS
+            : "rgba(201, 158, 82, 0.38)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      );
 
-      // Apertures
+      // Angle markings around the mask perimeter
+      for (let i = 0; i < cfg.NOTCH_COUNT; i++) {
+        const a = (i / cfg.NOTCH_COUNT) * Math.PI * 2 - Math.PI / 2;
+        const rIn = radius - cfg.RING_THICKNESS * 0.45;
+        const rOut = radius - cfg.RING_THICKNESS * 0.25;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * rIn, Math.sin(a) * rIn);
+        ctx.lineTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
+        ctx.strokeStyle = "rgba(240, 207, 136, 0.45)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+
+      // Directional indicator (0-notch brass pointer at top of mask)
+      const ptrY = -(radius + cfg.RING_THICKNESS * 0.52);
+      ctx.beginPath();
+      ctx.moveTo(0, ptrY - 7);
+      ctx.lineTo(5, ptrY + 3);
+      ctx.lineTo(-5, ptrY + 3);
+      ctx.closePath();
+      ctx.fillStyle = isSelected ? "#ffffff" : cfg.COLORS.BRASS;
+      ctx.fill();
+
+      // Distinct astronomical symbol etched on the mask
+      ctx.fillStyle = isSelected
+        ? "rgba(255, 244, 214, 0.85)"
+        : "rgba(201, 158, 82, 0.55)";
+      ctx.font = "14px serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(symbols[rIdx % symbols.length], 0, -(radius - 2));
+
+      // Transparent cutout openings (apertures)
       ring.apertures.forEach((ap) => {
-        const worldNotch = FP.Mechanics.normalizeNotch(ap.notch + ring.rotation);
-        const angle = this.notchToAngle(worldNotch);
-        const ax = cfg.CENTER_X + Math.cos(angle) * radius;
-        const ay = cfg.CENTER_Y + Math.sin(angle) * radius;
+        const angle = (ap.notch / cfg.NOTCH_COUNT) * Math.PI * 2 - Math.PI / 2;
+        const ax = Math.cos(angle) * radius;
+        const ay = Math.sin(angle) * radius;
 
         ctx.beginPath();
         ctx.arc(ax, ay, 11, 0, Math.PI * 2);
-        ctx.fillStyle = "#08121c";
+        ctx.fillStyle = "rgba(6, 12, 18, 0.85)";
         ctx.fill();
         ctx.lineWidth = 3;
         ctx.strokeStyle = this.getPolarityColor(ap.filter);
         ctx.stroke();
       });
+
+      ctx.restore();
     });
   },
 
