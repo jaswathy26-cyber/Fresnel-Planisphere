@@ -66,6 +66,8 @@ FP.State = {
   completedConstellations: 0,
   totalConstellations: 0,
   polarityBlocks: [],
+  polarityPairs: [],
+  polarityRejections: [],
   portals: [],
   hazards: []
 };

@@ -160,6 +160,7 @@ FP.Mechanics = {
     });
     S.polarityBlocks.forEach((b) => {
       b.powered = false;
+      b.pairedWith = null;
       b.connectionState = "disconnected";
       const a = (b.notch / N) * Math.PI * 2 - Math.PI / 2;
       b.position = {
@@ -263,14 +264,40 @@ FP.Mechanics = {
     S.completedConstellations = completedConstellations;
     S.totalConstellations = S.constellations.length;
 
-    // Check opposite polarity pairs (+ and - both powered)
+    // Evaluate adjacent polarity block pairings (1 pairing per block)
+    S.polarityPairs = [];
+    S.polarityRejections = [];
+    for (let i = 0; i < S.polarityBlocks.length; i++) {
+      for (let j = i + 1; j < S.polarityBlocks.length; j++) {
+        const a = S.polarityBlocks[i];
+        const b = S.polarityBlocks[j];
+        const diff = Math.abs(a.notch - b.notch);
+        const isAdjacent = diff === 1 || diff === N - 1;
+        if (!isAdjacent) continue;
+
+        if (a.polarity !== b.polarity) {
+          if (!a.pairedWith && !b.pairedWith) {
+            a.pairedWith = b.id;
+            b.pairedWith = a.id;
+            S.polarityPairs.push({ a, b });
+          }
+        } else {
+          S.polarityRejections.push({ a, b });
+        }
+      }
+    }
+
+    // Check opposite polarity pairs (+ and - both powered, or paired)
     const posPowered = S.polarityBlocks.filter(
       (b) => b.polarity === FP.Config.POLARITY.POSITIVE && b.powered
     ).length;
     const negPowered = S.polarityBlocks.filter(
       (b) => b.polarity === FP.Config.POLARITY.NEGATIVE && b.powered
     ).length;
-    const polarityPairs = Math.min(posPowered, negPowered);
+    const polarityPairs = Math.max(
+      S.polarityPairs.length,
+      Math.min(posPowered, negPowered)
+    );
 
     // Update Sky Portals
     S.portals.forEach((p) => {

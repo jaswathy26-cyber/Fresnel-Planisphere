@@ -474,6 +474,46 @@ FP.Renderer = {
   },
 
   drawPolarityBlocks(ctx, cfg, S) {
+    const t = S.elapsedTime || 0;
+
+    // Attraction arcs for compatible adjacent (+ / -) pairs
+    (S.polarityPairs || []).forEach(({ a, b }) => {
+      ctx.save();
+      ctx.strokeStyle = "#7effb2";
+      ctx.lineWidth = 3;
+      ctx.shadowColor = "#7effb2";
+      ctx.shadowBlur = 12;
+      ctx.setLineDash([8, 5]);
+      ctx.lineDashOffset = -t * 24;
+      ctx.beginPath();
+      ctx.moveTo(a.position.x, a.position.y);
+      ctx.lineTo(b.position.x, b.position.y);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // Rejection indicators for identical-polarity adjacent blocks
+    (S.polarityRejections || []).forEach(({ a, b }) => {
+      ctx.save();
+      ctx.strokeStyle = cfg.COLORS.DANGER;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(a.position.x, a.position.y);
+      ctx.lineTo(b.position.x, b.position.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const mx = (a.position.x + b.position.x) / 2;
+      const my = (a.position.y + b.position.y) / 2;
+      ctx.fillStyle = cfg.COLORS.DANGER;
+      ctx.font = "bold 14px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("×", mx, my);
+      ctx.restore();
+    });
+
     S.polarityBlocks.forEach((block, idx) => {
       const { x, y } = block.position;
       const color = this.getPolarityColor(block.polarity);
