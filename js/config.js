@@ -29,6 +29,8 @@ FP.Config = {
   // Win / Lose thresholds
   MAX_SURGES: 3,
   PORTAL_STABILIZE_SECONDS: 1.5,
+  LEVEL2_TIMER_SECONDS: 120,
+  FOG_CRITICAL_THRESHOLD: 0.75,
 
   // Visual palette
   COLORS: {
@@ -78,5 +80,8 @@ FP.State = {
     width: 150,
     cycleDuration: 8.0,
     sweepDuration: 5.0
-  }
+  },
+  timerActive: false,
+  fogTimer: 0,
+  fogIntensity: 0
 };

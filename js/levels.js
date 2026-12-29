@@ -169,10 +169,14 @@ FP.Levels = {
       (p) => new FP.PlanisphereNode(p)
     );
 
-    // Enable dynamic sea-fog refraction band on Level 2+
-    S.fogBand.enabled = template.id >= 2;
+    // Enable dynamic sea-fog refraction band & 120s countdown on Level 2+ (disabled in Level 1)
+    const isFogLevel = template.id >= 2;
+    S.fogBand.enabled = isFogLevel;
     S.fogBand.active = false;
     S.fogBand.x = -S.fogBand.width;
+    S.timerActive = isFogLevel;
+    S.fogTimer = isFogLevel ? FP.Config.LEVEL2_TIMER_SECONDS : 0;
+    S.fogIntensity = 0;
 
     FP.Mechanics.evaluate();
   },

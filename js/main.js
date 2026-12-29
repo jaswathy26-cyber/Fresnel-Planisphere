@@ -19,6 +19,19 @@ window.FP = window.FP || {};
     document.getElementById("hud-portals").textContent =
       `${activePortals} / ${S.portals.length}`;
 
+    const timerEl = document.getElementById("hud-timer");
+    if (S.timerActive) {
+      const secs = Math.ceil(S.fogTimer);
+      const m = Math.floor(secs / 60);
+      const s = String(secs % 60).padStart(2, "0");
+      timerEl.textContent = `${m}:${s}`;
+      timerEl.style.color =
+        S.fogIntensity >= FP.Config.FOG_CRITICAL_THRESHOLD ? "#ff5c5c" : "";
+    } else {
+      timerEl.textContent = "--";
+      timerEl.style.color = "";
+    }
+
     const banner = document.getElementById("status-banner");
     const nextBtn = document.getElementById("btn-next");
 

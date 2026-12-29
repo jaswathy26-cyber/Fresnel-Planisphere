@@ -377,6 +377,15 @@ FP.Mechanics = {
       this.evaluate();
     }
 
+    // 120-second fog countdown & gradual intensity (Level 2)
+    if (S.timerActive && S.status === "playing") {
+      S.fogTimer = Math.max(0, S.fogTimer - dt);
+      S.fogIntensity = 1 - S.fogTimer / FP.Config.LEVEL2_TIMER_SECONDS;
+      if (S.fogTimer <= 0) {
+        S.status = "lost";
+      }
+    }
+
     // Smooth rotational animation with shortest-path 0/360 wrapping
     const speed = FP.Config.ROTATION_LERP_SPEED;
     S.polarityBlocks.forEach((b) => {

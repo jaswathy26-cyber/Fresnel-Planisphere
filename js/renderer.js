@@ -642,6 +642,17 @@ FP.Renderer = {
   },
 
   drawSeaFogBand(ctx, cfg, S) {
+    // Critical fog warning indicator
+    if (S.timerActive && S.fogIntensity >= cfg.FOG_CRITICAL_THRESHOLD) {
+      ctx.save();
+      const pulse = 0.55 + 0.45 * Math.sin((S.elapsedTime || 0) * 6);
+      ctx.fillStyle = `rgba(255, 92, 92, ${pulse.toFixed(2)})`;
+      ctx.font = "bold 14px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("⚠ CRITICAL FOG INTENSITY", cfg.CENTER_X, 34);
+      ctx.restore();
+    }
+
     const fog = S.fogBand;
     if (!fog || !fog.enabled || !fog.active) return;
 
