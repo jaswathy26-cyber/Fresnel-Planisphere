@@ -11,25 +11,58 @@ window.FP = window.FP || {};
     const level = FP.Levels.current();
 
     document.getElementById("hud-level").textContent = level.name;
-    document.getElementById("hud-moves").textContent = String(S.moves);
-    document.getElementById("hud-surges").textContent =
-      `${S.surges} / ${FP.Config.MAX_SURGES}`;
+
+    const alignedPrisms = S.prismNodes.filter((n) => n.alignmentStatus === "aligned").length;
+    document.getElementById("hud-prisms").textContent =
+      `${alignedPrisms} / ${S.prismNodes.length}`;
+
+    document.getElementById("hud-constellations").textContent =
+      `${S.completedConstellations} / ${S.totalConstellations}`;
+
+    const reqBridges = S.portals[0]?.requiredPolarityPairs || 0;
+    const stableBridges = S.opticalBridges.filter((b) => b.stable).length;
+    document.getElementById("hud-bridges").textContent =
+      `${stableBridges} / ${reqBridges}`;
 
     const activePortals = S.portals.filter((p) => p.active).length;
     document.getElementById("hud-portals").textContent =
       `${activePortals} / ${S.portals.length}`;
 
     const timerEl = document.getElementById("hud-timer");
+    const fogEl = document.getElementById("hud-fog");
     if (S.timerActive) {
       const secs = Math.ceil(S.fogTimer);
       const m = Math.floor(secs / 60);
       const s = String(secs % 60).padStart(2, "0");
       timerEl.textContent = `${m}:${s}`;
-      timerEl.style.color =
-        S.fogIntensity >= FP.Config.FOG_CRITICAL_THRESHOLD ? "#ff5c5c" : "";
+      const isCrit = S.fogIntensity >= FP.Config.FOG_CRITICAL_THRESHOLD;
+      timerEl.style.color = isCrit ? "#ff5c5c" : "";
+      fogEl.textContent = `${Math.round(S.fogIntensity * 100)}%`;
+      fogEl.style.color = isCrit ? "#ff5c5c" : "";
     } else {
       timerEl.textContent = "--";
       timerEl.style.color = "";
+      fogEl.textContent = "--";
+      fogEl.style.color = "";
+    }
+
+    // Contextual hint, selected object indicator & invalid polarity warning
+    const ctxEl = document.getElementById("hud-context");
+    if (S.polarityRejections.length > 0) {
+      ctxEl.textContent = "⚠ Invalid Polarity Connection! Identical blocks cannot pair.";
+      ctxEl.style.color = "#ff5c5c";
+    } else if (S.selectedType === "ring" && S.rings[S.selectedIndex]) {
+      const r = S.rings[S.selectedIndex];
+      ctxEl.textContent = `Selected: Ring ${S.selectedIndex + 1} (${Math.round(r.rotationDeg)}°) • ${r.isAligned ? "ALIGNED" : "Rotate Q/E or Drag"}`;
+      ctxEl.style.color = r.isAligned ? "#7effb2" : "";
+    } else if (S.selectedType === "prism" && S.prismNodes[S.selectedIndex]) {
+      const p = S.prismNodes[S.selectedIndex];
+      ctxEl.textContent = `Selected: Prism ${p.id.toUpperCase()} • ${p.alignmentStatus === "aligned" ? "ALIGNED" : "Click or Q/E to align"}`;
+      ctxEl.style.color = p.alignmentStatus === "aligned" ? "#7effb2" : "";
+    } else if (S.selectedType === "polarity" && S.polarityBlocks[S.selectedIndex]) {
+      const b = S.polarityBlocks[S.selectedIndex];
+      ctxEl.textContent = `Selected: ${b.polarity === "positive" ? "+" : "−"} Block • ${b.locked ? "LOCKED IN BRIDGE (Press X to disconnect)" : "Drag or Q/E to move"}`;
+      ctxEl.style.color = "";
     }
 
     const banner = document.getElementById("status-banner");
