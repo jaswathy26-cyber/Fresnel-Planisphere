@@ -5,6 +5,7 @@ window.FP = window.FP || {};
 
 FP.Input = {
   isDragging: false,
+  draggingBlockIndex: -1,
   dragStartAngle: 0,
 
   init(canvas) {
@@ -12,6 +13,7 @@ FP.Input = {
     window.addEventListener("mousemove", (e) => this.onMouseMove(e, canvas));
     window.addEventListener("mouseup", () => {
       this.isDragging = false;
+      this.draggingBlockIndex = -1;
     });
 
     canvas.addEventListener(
@@ -61,6 +63,7 @@ FP.Input = {
     if (bIdx !== -1) {
       S.selectedType = "polarity";
       S.selectedIndex = bIdx;
+      this.draggingBlockIndex = bIdx;
       return;
     }
 
@@ -89,6 +92,24 @@ FP.Input = {
   },
 
   onMouseMove(e, canvas) {
+    if (this.draggingBlockIndex !== -1) {
+      const pos = this.getCanvasCoords(e, canvas);
+      const angle = Math.atan2(
+        pos.y - FP.Config.CENTER_Y,
+        pos.x - FP.Config.CENTER_X
+      );
+      const rawNotch =
+        ((angle + Math.PI / 2) / (Math.PI * 2)) * FP.Config.NOTCH_COUNT;
+      const snappedNotch = FP.Mechanics.normalizeNotch(Math.round(rawNotch));
+      const block = FP.State.polarityBlocks[this.draggingBlockIndex];
+      if (block && snappedNotch !== block.notch) {
+        FP.Mechanics.movePolarityBlock(
+          this.draggingBlockIndex,
+          snappedNotch - block.notch
+        );
+      }
+      return;
+    }
     if (!this.isDragging) return;
     const pos = this.getCanvasCoords(e, canvas);
     const dx = pos.x - FP.Config.CENTER_X;
@@ -132,9 +153,7 @@ FP.Input = {
       S.prismNodes[S.selectedIndex].rotate((dir * Math.PI) / 2);
       FP.Mechanics.evaluate();
     } else if (S.selectedType === "polarity" && S.polarityBlocks[S.selectedIndex]) {
-      const block = S.polarityBlocks[S.selectedIndex];
-      block.notch = FP.Mechanics.normalizeNotch(block.notch + dir);
-      FP.Mechanics.evaluate();
+      FP.Mechanics.movePolarityBlock(S.selectedIndex, dir);
     }
   },
 

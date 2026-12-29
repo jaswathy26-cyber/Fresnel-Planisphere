@@ -10,6 +10,73 @@ FP.Mechanics = {
     return ((notch % n) + n) % n;
   },
 
+  getBlockAABB(x, y, halfSize = 18) {
+    return {
+      left: x - halfSize,
+      right: x + halfSize,
+      top: y - halfSize,
+      bottom: y + halfSize
+    };
+  },
+
+  aabbOverlap(a, b) {
+    return !(
+      a.right <= b.left ||
+      a.left >= b.right ||
+      a.bottom <= b.top ||
+      a.top >= b.bottom
+    );
+  },
+
+  isWithinPlayableArea(aabb) {
+    const margin = 14;
+    return (
+      aabb.left >= margin &&
+      aabb.right <= FP.Config.CANVAS_WIDTH - margin &&
+      aabb.top >= margin &&
+      aabb.bottom <= FP.Config.CANVAS_HEIGHT - margin
+    );
+  },
+
+  canPlacePolarityBlock(blockIndex, targetNotch) {
+    const S = FP.State;
+    const N = FP.Config.NOTCH_COUNT;
+    const n = this.normalizeNotch(targetNotch);
+    const a = (n / N) * Math.PI * 2 - Math.PI / 2;
+    const r = FP.Config.OUTER_CHAMBER_RADIUS;
+    const x = FP.Config.CENTER_X + Math.cos(a) * r;
+    const y = FP.Config.CENTER_Y + Math.sin(a) * r;
+    const candidateBox = this.getBlockAABB(x, y, 18);
+
+    if (!this.isWithinPlayableArea(candidateBox)) return false;
+
+    for (let i = 0; i < S.polarityBlocks.length; i++) {
+      if (i === blockIndex) continue;
+      const other = S.polarityBlocks[i];
+      const otherBox = this.getBlockAABB(other.position.x, other.position.y, 18);
+      if (this.aabbOverlap(candidateBox, otherBox)) return false;
+    }
+    return true;
+  },
+
+  movePolarityBlock(blockIndex, deltaNotch) {
+    const S = FP.State;
+    const block = S.polarityBlocks[blockIndex];
+    if (!block || S.status !== "playing") return false;
+
+    const targetNotch = this.normalizeNotch(block.notch + deltaNotch);
+    if (!this.canPlacePolarityBlock(blockIndex, targetNotch)) {
+      block.invalidTimer = 0.45;
+      return false;
+    }
+
+    block.notch = targetNotch;
+    block.invalidTimer = 0;
+    S.moves += 1;
+    this.evaluate();
+    return true;
+  },
+
   normalizeDeg(deg) {
     return ((deg % 360) + 360) % 360;
   },
@@ -224,6 +291,9 @@ FP.Mechanics = {
 
     // Smooth rotational animation with shortest-path 0/360 wrapping
     const speed = FP.Config.ROTATION_LERP_SPEED;
+    S.polarityBlocks.forEach((b) => {
+      if (b.invalidTimer > 0) b.invalidTimer = Math.max(0, b.invalidTimer - dt);
+    });
     S.rings.forEach((ring) => {
       let diff = ring.rotationDeg - ring.visualAngleDeg;
       if (diff > 180) diff -= 360;

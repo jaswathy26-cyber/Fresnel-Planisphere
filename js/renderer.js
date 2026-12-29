@@ -478,17 +478,20 @@ FP.Renderer = {
       const { x, y } = block.position;
       const color = this.getPolarityColor(block.polarity);
       const isSelected = S.selectedType === "polarity" && S.selectedIndex === idx;
+      const isInvalid = (block.invalidTimer || 0) > 0;
 
       ctx.save();
-      ctx.shadowColor = block.connectionState === "surge" ? cfg.COLORS.DANGER : color;
-      ctx.shadowBlur = block.powered ? 16 : 8;
+      ctx.shadowColor = isInvalid || block.connectionState === "surge" ? cfg.COLORS.DANGER : color;
+      ctx.shadowBlur = block.powered || isInvalid ? 16 : 8;
 
-      if (isSelected) {
+      if (isSelected || isInvalid) {
         ctx.beginPath();
         ctx.arc(x, y, 22, 0, Math.PI * 2);
-        ctx.strokeStyle = "#ffffff";
+        ctx.strokeStyle = isInvalid ? cfg.COLORS.DANGER : "#ffffff";
         ctx.lineWidth = 2;
+        if (isInvalid) ctx.setLineDash([4, 3]);
         ctx.stroke();
+        ctx.setLineDash([]);
       }
 
       ctx.beginPath();
