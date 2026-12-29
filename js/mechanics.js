@@ -225,9 +225,14 @@ FP.Mechanics = {
 
         maxRingReached = rIdx;
 
-        // Activate any aligned prism node at (rIdx, notch)
+        // Activate any aligned prism node at (rIdx, notch) unless obscured by sea-fog
         S.prismNodes.forEach((pNode) => {
-          if (pNode.ringIndex === rIdx && pNode.notch === notch && pNode.isAligned()) {
+          const inFog =
+            S.fogBand.enabled &&
+            S.fogBand.active &&
+            Math.abs(pNode.position.x - S.fogBand.x) <= S.fogBand.width * 0.5;
+          pNode.fogged = inFog;
+          if (!inFog && pNode.ringIndex === rIdx && pNode.notch === notch && pNode.isAligned()) {
             pNode.setActive(true);
           }
         });
@@ -271,16 +276,22 @@ FP.Mechanics = {
       }
     }
 
-    // Build stable optical bridges from compatible pairs
+    // Build stable optical bridges from compatible pairs (unless disrupted by sea-fog)
     S.opticalBridges = S.polarityPairs.map((pair, idx) => {
       pair.a.locked = true;
       pair.b.locked = true;
+      const midX = (pair.a.position.x + pair.b.position.x) * 0.5;
+      const fogDisrupted =
+        S.fogBand.enabled &&
+        S.fogBand.active &&
+        Math.abs(midX - S.fogBand.x) <= S.fogBand.width * 0.5;
       return {
         id: `bridge-${idx + 1}`,
         a: pair.a,
         b: pair.b,
-        stable: true,
-        stability: 1.0
+        fogged: fogDisrupted,
+        stable: !fogDisrupted,
+        stability: fogDisrupted ? 0.25 : 1.0
       };
     });
 
@@ -350,6 +361,21 @@ FP.Mechanics = {
   update(dt) {
     const S = FP.State;
     S.elapsedTime += dt;
+
+    // Predictable sea-fog refraction band cycle with safe intervals (Level 2)
+    if (S.fogBand.enabled && S.status === "playing") {
+      const cyclePos = S.elapsedTime % S.fogBand.cycleDuration;
+      if (cyclePos < S.fogBand.sweepDuration) {
+        S.fogBand.active = true;
+        const progress = cyclePos / S.fogBand.sweepDuration;
+        S.fogBand.x =
+          -S.fogBand.width * 0.5 +
+          progress * (FP.Config.CANVAS_WIDTH + S.fogBand.width);
+      } else {
+        S.fogBand.active = false;
+      }
+      this.evaluate();
+    }
 
     // Smooth rotational animation with shortest-path 0/360 wrapping
     const speed = FP.Config.ROTATION_LERP_SPEED;

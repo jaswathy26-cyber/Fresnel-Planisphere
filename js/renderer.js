@@ -52,6 +52,7 @@ FP.Renderer = {
     this.drawPolarityBlocks(ctx, cfg, S);
     this.drawPortals(ctx, cfg, S);
     this.drawHazards(ctx, cfg, S);
+    this.drawSeaFogBand(ctx, cfg, S);
     this.drawBeaconCore(ctx, cfg);
   },
 
@@ -638,6 +639,38 @@ FP.Renderer = {
         ctx.fill();
       }
     });
+  },
+
+  drawSeaFogBand(ctx, cfg, S) {
+    const fog = S.fogBand;
+    if (!fog || !fog.enabled || !fog.active) return;
+
+    const t = S.elapsedTime || 0;
+    const halfW = fog.width * 0.5;
+    const left = fog.x - halfW;
+
+    ctx.save();
+    const grad = ctx.createLinearGradient(left, 0, left + fog.width, 0);
+    grad.addColorStop(0, "rgba(150, 200, 225, 0)");
+    grad.addColorStop(0.35, "rgba(170, 215, 235, 0.22)");
+    grad.addColorStop(0.5, "rgba(200, 235, 250, 0.30)");
+    grad.addColorStop(0.65, "rgba(170, 215, 235, 0.22)");
+    grad.addColorStop(1, "rgba(150, 200, 225, 0)");
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(left, 0);
+    for (let y = 0; y <= cfg.CANVAS_HEIGHT; y += 28) {
+      const wave = Math.sin(y * 0.03 + t * 3.2) * 14;
+      ctx.lineTo(left + fog.width + wave, y);
+    }
+    for (let y = cfg.CANVAS_HEIGHT; y >= 0; y -= 28) {
+      const wave = Math.cos(y * 0.03 - t * 2.6) * 14;
+      ctx.lineTo(left + wave, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
   },
 
   drawBeaconCore(ctx, cfg) {

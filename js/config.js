@@ -70,5 +70,13 @@ FP.State = {
   polarityRejections: [],
   opticalBridges: [],
   portals: [],
-  hazards: []
+  hazards: [],
+  fogBand: {
+    enabled: false,
+    active: false,
+    x: 0,
+    width: 150,
+    cycleDuration: 8.0,
+    sweepDuration: 5.0
+  }
 };

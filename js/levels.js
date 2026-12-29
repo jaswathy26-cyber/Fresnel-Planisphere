@@ -169,6 +169,11 @@ FP.Levels = {
       (p) => new FP.PlanisphereNode(p)
     );
 
+    // Enable dynamic sea-fog refraction band on Level 2+
+    S.fogBand.enabled = template.id >= 2;
+    S.fogBand.active = false;
+    S.fogBand.x = -S.fogBand.width;
+
     FP.Mechanics.evaluate();
   },
 
