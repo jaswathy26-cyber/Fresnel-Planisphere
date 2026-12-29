@@ -367,6 +367,17 @@ FP.Mechanics = {
     const S = FP.State;
     S.elapsedTime += dt;
 
+    // Automatic progression to next level after completion message
+    if (S.status === "won") {
+      if (S.levelIndex < FP.Levels.data.length - 1) {
+        S.transitionTimer += dt;
+        if (S.transitionTimer >= 2.5) {
+          FP.Levels.load(S.levelIndex + 1);
+        }
+      }
+      return;
+    }
+
     // Predictable sea-fog refraction band cycle with safe intervals (Level 2)
     if (S.fogBand.enabled && S.status === "playing") {
       const cyclePos = S.elapsedTime % S.fogBand.cycleDuration;

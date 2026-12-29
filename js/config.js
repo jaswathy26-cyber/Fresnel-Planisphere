@@ -58,6 +58,7 @@ FP.State = {
   surges: 0,
   showConstellationOverlay: false,
   portalChargeTimer: 0,
+  transitionTimer: 0,
   elapsedTime: 0,
   status: "playing", // "playing" | "won" | "lost"
   undoStack: [],

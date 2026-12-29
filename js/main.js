@@ -36,9 +36,12 @@ window.FP = window.FP || {};
     const nextBtn = document.getElementById("btn-next");
 
     if (S.status === "won") {
-      banner.textContent = "Sky Portal Stabilized! Chamber Cleared.";
+      const hasNext = S.levelIndex < FP.Levels.data.length - 1;
+      banner.textContent = hasNext
+        ? "Sky Portal Stabilized! Advancing to next chamber..."
+        : "All Chambers Restored! Lighthouse Beacon Active.";
       banner.classList.remove("hidden");
-      if (S.levelIndex < FP.Levels.data.length - 1) {
+      if (hasNext) {
         nextBtn.classList.remove("hidden");
       }
     } else if (S.status === "lost") {

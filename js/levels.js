@@ -132,9 +132,12 @@ FP.Levels = {
 
     S.levelIndex = clamped;
     S.selectedRing = 0;
+    S.selectedType = "ring";
+    S.selectedIndex = 0;
     S.moves = 0;
     S.surges = 0;
     S.portalChargeTimer = 0;
+    S.transitionTimer = 0;
     S.status = "playing";
     S.undoStack = [];
 
