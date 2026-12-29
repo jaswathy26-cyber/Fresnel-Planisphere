@@ -63,6 +63,8 @@ FP.State = {
   prismNodes: [],
   beams: [],
   constellations: [],
+  completedConstellations: 0,
+  totalConstellations: 0,
   polarityBlocks: [],
   portals: [],
   hazards: []

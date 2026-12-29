@@ -135,8 +135,11 @@ FP.Levels = {
       id: c.id,
       name: c.name,
       complete: false,
+      revealedCount: 0,
       nodes: c.nodes.map((n) => ({ ...n, lit: false }))
     }));
+    S.completedConstellations = 0;
+    S.totalConstellations = S.constellations.length;
 
     S.polarityBlocks = template.polarityBlocks.map((b) => ({
       ...b,

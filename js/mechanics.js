@@ -178,12 +178,15 @@ FP.Mechanics = {
       }
     }
 
-    // Check constellation completion
+    // Check constellation completion & gradual reveal
     let completedConstellations = 0;
     S.constellations.forEach((c) => {
-      c.complete = c.nodes.every((n) => n.lit);
+      c.revealedCount = c.nodes.filter((n) => n.lit).length;
+      c.complete = c.revealedCount === c.nodes.length && c.nodes.length > 0;
       if (c.complete) completedConstellations += 1;
     });
+    S.completedConstellations = completedConstellations;
+    S.totalConstellations = S.constellations.length;
 
     // Check opposite polarity pairs (+ and - both powered)
     const posPowered = S.polarityBlocks.filter(

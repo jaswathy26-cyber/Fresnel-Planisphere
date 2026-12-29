@@ -420,9 +420,12 @@ FP.Renderer = {
   },
 
   drawConstellations(ctx, cfg, S) {
+    const t = S.elapsedTime || 0;
+
     S.constellations.forEach((c) => {
-      // Draw bridge lines if complete or overlay is toggled
+      // Conceal unlit constellations unless overlay is toggled
       if (c.complete || S.showConstellationOverlay) {
+        ctx.save();
         ctx.beginPath();
         c.nodes.forEach((node, idx) => {
           const r = cfg.RING_RADII[node.ringIndex];
@@ -433,25 +436,39 @@ FP.Renderer = {
           else ctx.lineTo(x, y);
         });
         ctx.strokeStyle = c.complete
-          ? "rgba(255, 244, 214, 0.75)"
+          ? "rgba(255, 244, 214, 0.85)"
           : "rgba(255, 255, 255, 0.2)";
         ctx.lineWidth = c.complete ? 2.5 : 1;
-        ctx.setLineDash(c.complete ? [] : [4, 4]);
+        if (c.complete) {
+          ctx.setLineDash([10, 6]);
+          ctx.lineDashOffset = -t * 28;
+          ctx.shadowColor = "#fff4d6";
+          ctx.shadowBlur = 10;
+        } else {
+          ctx.setLineDash([4, 4]);
+        }
         ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.restore();
       }
 
-      // Draw star nodes
+      // Gradually reveal individual star points as they are lit
       c.nodes.forEach((node) => {
+        if (!node.lit && !S.showConstellationOverlay) return;
         const r = cfg.RING_RADII[node.ringIndex];
         const a = this.notchToAngle(node.notch);
         const x = cfg.CENTER_X + Math.cos(a) * r;
         const y = cfg.CENTER_Y + Math.sin(a) * r;
 
+        ctx.save();
+        if (node.lit) {
+          ctx.shadowColor = "#ffffff";
+          ctx.shadowBlur = 12;
+        }
         ctx.beginPath();
-        ctx.arc(x, y, node.lit ? 6 : 4, 0, Math.PI * 2);
+        ctx.arc(x, y, node.lit ? 6 : 3.5, 0, Math.PI * 2);
         ctx.fillStyle = node.lit ? "#ffffff" : "rgba(255,255,255,0.22)";
         ctx.fill();
+        ctx.restore();
       });
     });
   },
