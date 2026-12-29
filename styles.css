@@ -151,3 +151,73 @@ button:hover {
   background: #2d4a22;
   border-color: #6ab04c;
 }
+
+.overlay-screen {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 12, 18, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+  gap: 16px;
+}
+
+.celestial-ornament {
+  font-size: 1.4rem;
+  color: var(--amber);
+  letter-spacing: 0.25em;
+}
+
+.menu-title {
+  font-size: 2.4rem;
+  letter-spacing: 0.14em;
+  color: var(--brass);
+  text-shadow: 0 0 24px rgba(201, 158, 82, 0.4);
+}
+
+.menu-subtitle {
+  color: var(--text-muted);
+  font-size: 1rem;
+  max-width: 460px;
+}
+
+.menu-buttons {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.primary-btn {
+  background: #2a4660;
+  border-color: var(--brass);
+  color: #ffffff;
+  padding: 10px 26px;
+  font-size: 1rem;
+}
+
+.instructions-list {
+  list-style: none;
+  text-align: left;
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--text-main);
+  background: rgba(16, 28, 40, 0.85);
+  border: 1px solid var(--brass-dim);
+  border-radius: 8px;
+  padding: 18px 22px;
+}
+
+.instructions-list code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--amber);
+}

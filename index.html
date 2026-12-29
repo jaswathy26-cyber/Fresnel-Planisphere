@@ -34,6 +34,31 @@
     <main id="canvas-wrapper">
       <canvas id="game-canvas" width="900" height="700"></canvas>
       <div id="status-banner" class="hidden"></div>
+
+      <div id="main-menu" class="overlay-screen">
+        <div class="celestial-ornament">☉ &nbsp; ☽ &nbsp; ✦ &nbsp; ♄</div>
+        <h1 class="menu-title">FRESNEL PLANISPHERE</h1>
+        <p class="menu-subtitle">Align the lighthouse optics. Reveal the stars. Ignite the sky.</p>
+        <div class="menu-buttons">
+          <button id="btn-play" type="button" class="primary-btn">Play</button>
+          <button id="btn-instructions" type="button">Instructions</button>
+        </div>
+      </div>
+
+      <div id="instructions-screen" class="overlay-screen hidden">
+        <h2>How to Play</h2>
+        <ul class="instructions-list">
+          <li><strong>Star-Wheel Rotation:</strong> Click a ring (or press <code>W</code>/<code>S</code>) to select it, then drag, scroll, or press <code>Q</code>/<code>E</code> to rotate in 15° steps.</li>
+          <li><strong>Prism Alignment:</strong> Click diamond prism nodes to rotate them until they glow and lock into alignment.</li>
+          <li><strong>Polarity Pairing &amp; Bridges:</strong> Drag or move <code>+</code> (Amber) and <code>−</code> (Cyan) blocks into adjacent positions to form stable optical bridges. Press <code>X</code> to disconnect a locked block.</li>
+          <li><strong>Sea-Fog Hazards:</strong> In Level 2, moving fog bands temporarily disrupt optics. Use safe intervals and watch the 120s timer.</li>
+          <li><strong>Sky Portal Activation:</strong> Align prisms, reveal hidden constellations, and complete required bridges to ignite the Sky Portal.</li>
+        </ul>
+        <div class="menu-buttons">
+          <button id="btn-back-menu" type="button">Back to Menu</button>
+          <button id="btn-start-from-inst" type="button" class="primary-btn">Play Now</button>
+        </div>
+      </div>
     </main>
 
     <footer id="hud-bottom">
@@ -45,6 +70,7 @@
         <span><strong>Tab</strong> Constellations</span>
       </div>
       <div class="hud-actions">
+        <button id="btn-menu" type="button">Menu</button>
         <button id="btn-undo" type="button">Undo</button>
         <button id="btn-reset" type="button">Reset</button>
         <button id="btn-next" type="button" class="hidden">Next Chamber</button>

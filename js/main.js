@@ -75,9 +75,33 @@ window.FP = window.FP || {};
 
   window.addEventListener("DOMContentLoaded", () => {
     const canvas = document.getElementById("game-canvas");
+    const mainMenu = document.getElementById("main-menu");
+    const instScreen = document.getElementById("instructions-screen");
+
     FP.Renderer.init(canvas);
     FP.Input.init(canvas);
     FP.Levels.load(0);
+
+    function startGame() {
+      mainMenu.classList.add("hidden");
+      instScreen.classList.add("hidden");
+      FP.Levels.load(0);
+    }
+
+    document.getElementById("btn-play").addEventListener("click", startGame);
+    document.getElementById("btn-start-from-inst").addEventListener("click", startGame);
+    document.getElementById("btn-instructions").addEventListener("click", () => {
+      mainMenu.classList.add("hidden");
+      instScreen.classList.remove("hidden");
+    });
+    document.getElementById("btn-back-menu").addEventListener("click", () => {
+      instScreen.classList.add("hidden");
+      mainMenu.classList.remove("hidden");
+    });
+    document.getElementById("btn-menu").addEventListener("click", () => {
+      instScreen.classList.add("hidden");
+      mainMenu.classList.remove("hidden");
+    });
 
     document.getElementById("btn-undo").addEventListener("click", () => {
       FP.Mechanics.undo();
