@@ -331,11 +331,14 @@ FP.Mechanics = {
       Math.min(posPowered, negPowered)
     );
 
-    // Update Sky Portals
+    // Update Sky Portals: require all required constellations AND stable optical bridges
+    const stableBridges = (S.opticalBridges || []).filter((br) => br.stable).length;
     S.portals.forEach((p) => {
+      const reqConst = p.requiredConstellations || 0;
+      const reqBridges = p.requiredPolarityPairs || 0;
       p.active =
-        completedConstellations >= p.requiredConstellations &&
-        polarityPairs >= p.requiredPolarityPairs;
+        completedConstellations >= reqConst &&
+        Math.max(stableBridges, polarityPairs) >= reqBridges;
     });
 
     // Check lose condition

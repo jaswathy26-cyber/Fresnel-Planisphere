@@ -566,21 +566,61 @@ FP.Renderer = {
   },
 
   drawPortals(ctx, cfg, S) {
+    const t = S.elapsedTime || 0;
+
     S.portals.forEach((portal) => {
       const a = this.notchToAngle(portal.notch);
       const r = cfg.OUTER_CHAMBER_RADIUS + 26;
       const x = cfg.CENTER_X + Math.cos(a) * r;
       const y = cfg.CENTER_Y + Math.sin(a) * r;
 
-      ctx.beginPath();
-      ctx.arc(x, y, 18, 0, Math.PI * 2);
-      ctx.fillStyle = portal.active
-        ? cfg.COLORS.PORTAL_ACTIVE
-        : cfg.COLORS.PORTAL_IDLE;
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "#ffffff";
-      ctx.stroke();
+      ctx.save();
+      if (!portal.active) {
+        // Inactive portal: dim circular outline
+        ctx.beginPath();
+        ctx.arc(x, y, 18, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(120, 150, 180, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(x, y, 11, 0, Math.PI * 2);
+        ctx.setLineDash([3, 4]);
+        ctx.strokeStyle = "rgba(120, 150, 180, 0.25)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        // Activated portal: celestial lighting, glowing rings & swirling particles
+        const glowGrad = ctx.createRadialGradient(x, y, 2, x, y, 30);
+        glowGrad.addColorStop(0, "rgba(255, 255, 255, 0.9)");
+        glowGrad.addColorStop(0.45, "rgba(126, 255, 178, 0.45)");
+        glowGrad.addColorStop(1, "rgba(126, 255, 178, 0)");
+        ctx.fillStyle = glowGrad;
+        ctx.beginPath();
+        ctx.arc(x, y, 30, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowColor = cfg.COLORS.PORTAL_ACTIVE;
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(x, y, 18, 0, Math.PI * 2);
+        ctx.strokeStyle = cfg.COLORS.PORTAL_ACTIVE;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Swirling celestial particles
+        for (let i = 0; i < 4; i++) {
+          const pAngle = t * 3 + (i * Math.PI) / 2;
+          const px = x + Math.cos(pAngle) * 13;
+          const py = y + Math.sin(pAngle) * 13;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+        }
+      }
+      ctx.restore();
     });
   },
 
