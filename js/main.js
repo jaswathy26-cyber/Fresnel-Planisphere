@@ -116,6 +116,7 @@ window.FP = window.FP || {};
     FP.Levels.load(0);
 
     function startGame() {
+      FP.State.screenState = "playing";
       mainMenu.classList.add("hidden");
       instScreen.classList.add("hidden");
       FP.Levels.load(0);
@@ -132,6 +133,7 @@ window.FP = window.FP || {};
       mainMenu.classList.remove("hidden");
     });
     document.getElementById("btn-menu").addEventListener("click", () => {
+      FP.State.screenState = "menu";
       instScreen.classList.add("hidden");
       mainMenu.classList.remove("hidden");
     });

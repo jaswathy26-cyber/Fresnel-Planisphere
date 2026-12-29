@@ -60,6 +60,7 @@ FP.State = {
   portalChargeTimer: 0,
   transitionTimer: 0,
   elapsedTime: 0,
+  screenState: "menu", // "menu" | "playing"
   status: "playing", // "playing" | "won" | "lost"
   undoStack: [],
   rings: [],
