@@ -78,6 +78,7 @@ FP.Mechanics = {
     block.notch = targetNotch;
     block.invalidTimer = 0;
     S.moves += 1;
+    if (FP.Audio) FP.Audio.playRotate();
     this.evaluate();
     return true;
   },
@@ -133,6 +134,7 @@ FP.Mechanics = {
     }
 
     S.moves += 1;
+    if (FP.Audio) FP.Audio.playRotate();
     this.evaluate();
   },
 
@@ -429,6 +431,7 @@ FP.Mechanics = {
       S.portalChargeTimer += dt;
       if (S.portalChargeTimer >= FP.Config.PORTAL_STABILIZE_SECONDS) {
         S.status = "won";
+        if (FP.Audio) FP.Audio.playPortal();
       }
     } else {
       S.portalChargeTimer = 0;

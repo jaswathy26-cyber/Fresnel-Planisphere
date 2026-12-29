@@ -138,6 +138,10 @@ window.FP = window.FP || {};
       mainMenu.classList.remove("hidden");
     });
 
+    document.getElementById("btn-mute").addEventListener("click", (e) => {
+      const muted = FP.Audio.toggleMute();
+      e.target.textContent = muted ? "Unmute" : "Mute";
+    });
     document.getElementById("btn-undo").addEventListener("click", () => {
       FP.Mechanics.undo();
     });
