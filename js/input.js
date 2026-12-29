@@ -39,6 +39,17 @@ FP.Input = {
 
   onMouseDown(e, canvas) {
     const pos = this.getCanvasCoords(e, canvas);
+
+    // Check if player clicked an independent prism node first
+    const clickedNode = FP.State.prismNodes.find(
+      (n) => Math.hypot(pos.x - n.position.x, pos.y - n.position.y) <= n.size + 4
+    );
+    if (clickedNode) {
+      clickedNode.rotate(Math.PI / 2);
+      FP.Mechanics.evaluate();
+      return;
+    }
+
     const dx = pos.x - FP.Config.CENTER_X;
     const dy = pos.y - FP.Config.CENTER_Y;
     const dist = Math.hypot(dx, dy);

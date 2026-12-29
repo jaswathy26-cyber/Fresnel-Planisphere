@@ -55,6 +55,7 @@ FP.State = {
   status: "playing", // "playing" | "won" | "lost"
   undoStack: [],
   rings: [],
+  prismNodes: [],
   beams: [],
   constellations: [],
   polarityBlocks: [],

@@ -41,6 +41,10 @@ FP.Levels = {
         { notch: 0, polarity: "positive" },
         { notch: 6, polarity: "negative" }
       ],
+      prismNodes: [
+        { id: "p1", ringIndex: 0, notch: 0, rotationAngle: Math.PI / 2, targetAngle: 0, polarity: "positive" },
+        { id: "p2", ringIndex: 1, notch: 6, rotationAngle: 0, targetAngle: 0, polarity: "negative" }
+      ],
       portals: [
         { notch: 3, requiredConstellations: 1, requiredPolarityPairs: 1 }
       ],
@@ -137,6 +141,10 @@ FP.Levels = {
     }));
 
     S.hazards = template.hazards.map((h) => ({ ...h }));
+
+    S.prismNodes = (template.prismNodes || []).map(
+      (p) => new FP.PlanisphereNode(p)
+    );
 
     FP.Mechanics.evaluate();
   },

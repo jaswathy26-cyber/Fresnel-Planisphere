@@ -52,6 +52,10 @@ FP.Mechanics = {
 
     // Reset dynamic states
     S.beams = [];
+    S.prismNodes.forEach((node) => {
+      node.updateAlignment();
+      node.setActive(false);
+    });
     S.constellations.forEach((c) => {
       c.complete = false;
       c.nodes.forEach((n) => {
@@ -100,6 +104,13 @@ FP.Mechanics = {
         }
 
         maxRingReached = rIdx;
+
+        // Activate any aligned prism node at (rIdx, notch)
+        S.prismNodes.forEach((pNode) => {
+          if (pNode.ringIndex === rIdx && pNode.notch === notch && pNode.isAligned()) {
+            pNode.setActive(true);
+          }
+        });
 
         // Light up any constellation node at (rIdx, notch)
         S.constellations.forEach((c) => {

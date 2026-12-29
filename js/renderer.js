@@ -47,6 +47,7 @@ FP.Renderer = {
     this.drawBackground(ctx, cfg);
     this.drawBeams(ctx, cfg, S);
     this.drawRings(ctx, cfg, S);
+    this.drawPrismNodes(ctx, cfg, S);
     this.drawConstellations(ctx, cfg, S);
     this.drawPolarityBlocks(ctx, cfg, S);
     this.drawPortals(ctx, cfg, S);
@@ -278,6 +279,35 @@ FP.Renderer = {
         ctx.strokeStyle = this.getPolarityColor(ap.filter);
         ctx.stroke();
       });
+    });
+  },
+
+  drawPrismNodes(ctx, cfg, S) {
+    S.prismNodes.forEach((node) => {
+      const { x, y } = node.position;
+      const color = this.getPolarityColor(node.polarity);
+      const isAligned = node.alignmentStatus === "aligned";
+      const isActive = node.activationState === "active";
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(node.rotationAngle);
+
+      // Diamond/prism optical housing
+      ctx.beginPath();
+      ctx.moveTo(0, -node.size);
+      ctx.lineTo(node.size * 0.75, 0);
+      ctx.lineTo(0, node.size);
+      ctx.lineTo(-node.size * 0.75, 0);
+      ctx.closePath();
+
+      ctx.fillStyle = isActive ? color : "rgba(16, 28, 40, 0.9)";
+      ctx.fill();
+      ctx.lineWidth = isAligned ? 2.5 : 1.5;
+      ctx.strokeStyle = isAligned ? "#ffffff" : color;
+      ctx.stroke();
+
+      ctx.restore();
     });
   },
 
