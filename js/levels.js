@@ -119,10 +119,13 @@ FP.Levels = {
 
     S.rings = template.rings.map((r) => {
       const deg = (r.rotation * (360 / FP.Config.NOTCH_COUNT)) % 360;
+      const targetDeg = r.targetDeg !== undefined ? r.targetDeg : 0;
       return {
         rotation: r.rotation,
         rotationDeg: deg,
         visualAngleDeg: deg,
+        targetDeg,
+        isAligned: false,
         linkedTo: r.linkedTo ? { ...r.linkedTo } : null,
         apertures: r.apertures.map((a) => ({ ...a }))
       };

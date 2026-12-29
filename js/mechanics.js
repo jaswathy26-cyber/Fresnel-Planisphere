@@ -75,6 +75,12 @@ FP.Mechanics = {
 
     // Reset dynamic states
     S.beams = [];
+    const tol = FP.Config.ALIGNMENT_TOLERANCE_DEG;
+    S.rings.forEach((ring) => {
+      let diff = Math.abs(ring.rotationDeg - (ring.targetDeg || 0));
+      if (diff > 180) diff = 360 - diff;
+      ring.isAligned = diff <= tol;
+    });
     S.prismNodes.forEach((node) => {
       node.updateAlignment();
       node.setActive(false);

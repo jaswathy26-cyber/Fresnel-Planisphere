@@ -259,9 +259,11 @@ FP.Renderer = {
       // Brass star-wheel mask body
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = isSelected
-        ? cfg.COLORS.BRASS_HIGHLIGHT
-        : cfg.COLORS.BRASS_DARK;
+      ctx.strokeStyle = ring.isAligned
+        ? "#7effb2"
+        : isSelected
+          ? cfg.COLORS.BRASS_HIGHLIGHT
+          : cfg.COLORS.BRASS_DARK;
       ctx.lineWidth = cfg.RING_THICKNESS;
       ctx.stroke();
 
@@ -370,6 +372,12 @@ FP.Renderer = {
       ctx.translate(x, y);
       ctx.rotate(node.rotationAngle);
 
+      if (isAligned) {
+        ctx.save();
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 14;
+      }
+
       // Diamond/prism optical housing
       ctx.beginPath();
       ctx.moveTo(0, -node.size);
@@ -383,6 +391,8 @@ FP.Renderer = {
       ctx.lineWidth = isAligned ? 2.5 : 1.5;
       ctx.strokeStyle = isAligned ? "#ffffff" : color;
       ctx.stroke();
+
+      if (isAligned) ctx.restore();
 
       ctx.restore();
     });
