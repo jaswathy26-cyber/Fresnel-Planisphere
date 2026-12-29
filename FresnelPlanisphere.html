@@ -1,0 +1,2273 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresnel Planisphere</title>
+  <style>
+:root {
+  --bg-deep: #081018;
+  --bg-panel: #101c28;
+  --brass: #c99e52;
+  --brass-dim: #735a2d;
+  --amber: #ffb84d;
+  --cyan: #4de8ff;
+  --text-main: #e6eef5;
+  --text-muted: #8fa3b8;
+  --danger: #ff5c5c;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: radial-gradient(circle at center, #112233 0%, var(--bg-deep) 75%);
+  color: var(--text-main);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+}
+
+#game-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  max-width: 960px;
+  width: 100%;
+}
+
+#hud-top,
+#hud-bottom {
+  width: 900px;
+  max-width: 100%;
+  background: rgba(16, 28, 40, 0.88);
+  border: 1px solid var(--brass-dim);
+  border-radius: 8px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hud-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.hud-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--brass);
+}
+
+#canvas-wrapper {
+  position: relative;
+  width: 900px;
+  max-width: 100%;
+  aspect-ratio: 900 / 700;
+  border: 2px solid var(--brass-dim);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+  background: #060c12;
+}
+
+#game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+#game-canvas:active {
+  cursor: grabbing;
+}
+
+#status-banner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(8, 16, 24, 0.92);
+  border: 2px solid var(--brass);
+  border-radius: 10px;
+  padding: 18px 28px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 0 30px rgba(201, 158, 82, 0.25);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.controls-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.controls-hint strong {
+  color: var(--text-main);
+}
+
+.hud-actions {
+  display: flex;
+  gap: 8px;
+}
+
+button {
+  background: #182a3b;
+  color: var(--text-main);
+  border: 1px solid var(--brass-dim);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+button:hover {
+  background: #223b52;
+  border-color: var(--brass);
+}
+
+#btn-next {
+  background: #2d4a22;
+  border-color: #6ab04c;
+}
+
+.overlay-screen {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 12, 18, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+  gap: 16px;
+}
+
+.celestial-ornament {
+  font-size: 1.4rem;
+  color: var(--amber);
+  letter-spacing: 0.25em;
+}
+
+.menu-title {
+  font-size: 2.4rem;
+  letter-spacing: 0.14em;
+  color: var(--brass);
+  text-shadow: 0 0 24px rgba(201, 158, 82, 0.4);
+}
+
+.menu-subtitle {
+  color: var(--text-muted);
+  font-size: 1rem;
+  max-width: 460px;
+}
+
+.menu-buttons {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.primary-btn {
+  background: #2a4660;
+  border-color: var(--brass);
+  color: #ffffff;
+  padding: 10px 26px;
+  font-size: 1rem;
+}
+
+.instructions-list {
+  list-style: none;
+  text-align: left;
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--text-main);
+  background: rgba(16, 28, 40, 0.85);
+  border: 1px solid var(--brass-dim);
+  border-radius: 8px;
+  padding: 18px 22px;
+}
+
+.instructions-list code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--amber);
+}
+
+</style>
+</head>
+<body>
+  <div id="game-container">
+    <header id="hud-top">
+      <div class="hud-group">
+        <span class="hud-label">CHAMBER</span>
+        <span id="hud-level" class="hud-value">1 â€” The Foundation</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">PRISMS</span>
+        <span id="hud-prisms" class="hud-value">0 / 2</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">CONSTELLATIONS</span>
+        <span id="hud-constellations" class="hud-value">0 / 1</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">BRIDGES</span>
+        <span id="hud-bridges" class="hud-value">0 / 0</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">PORTALS</span>
+        <span id="hud-portals" class="hud-value">0 / 1</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">TIME</span>
+        <span id="hud-timer" class="hud-value">--</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">FOG</span>
+        <span id="hud-fog" class="hud-value">--</span>
+      </div>
+    </header>
+
+    <main id="canvas-wrapper">
+      <canvas id="game-canvas" width="900" height="700"></canvas>
+      <div id="status-banner" class="hidden"></div>
+
+      <div id="main-menu" class="overlay-screen">
+        <div class="celestial-ornament">â˜‰ &nbsp; â˜½ &nbsp; âœ¦ &nbsp; â™„</div>
+        <h1 class="menu-title">FRESNEL PLANISPHERE</h1>
+        <p class="menu-subtitle">Align the lighthouse optics. Reveal the stars. Ignite the sky.</p>
+        <div class="menu-buttons">
+          <button id="btn-play" type="button" class="primary-btn">Play</button>
+          <button id="btn-instructions" type="button">Instructions</button>
+        </div>
+      </div>
+
+      <div id="instructions-screen" class="overlay-screen hidden">
+        <h2>How to Play</h2>
+        <ul class="instructions-list">
+          <li><strong>Star-Wheel Rotation:</strong> Click a ring (or press <code>W</code>/<code>S</code>) to select it, then drag, scroll, or press <code>Q</code>/<code>E</code> to rotate in 15Â° steps.</li>
+          <li><strong>Prism Alignment:</strong> Click diamond prism nodes to rotate them until they glow and lock into alignment.</li>
+          <li><strong>Polarity Pairing &amp; Bridges:</strong> Drag or move <code>+</code> (Amber) and <code>âˆ’</code> (Cyan) blocks into adjacent positions to form stable optical bridges. Press <code>X</code> to disconnect a locked block.</li>
+          <li><strong>Sea-Fog Hazards:</strong> In Level 2, moving fog bands temporarily disrupt optics. Use safe intervals and watch the 120s timer.</li>
+          <li><strong>Sky Portal Activation:</strong> Align prisms, reveal hidden constellations, and complete required bridges to ignite the Sky Portal.</li>
+        </ul>
+        <div class="menu-buttons">
+          <button id="btn-back-menu" type="button">Back to Menu</button>
+          <button id="btn-start-from-inst" type="button" class="primary-btn">Play Now</button>
+        </div>
+      </div>
+    </main>
+
+    <footer id="hud-bottom">
+      <div id="hud-context" class="controls-hint">
+        Selected: Ring 1 â€¢ Rotate with Q/E or Drag
+      </div>
+      <div class="hud-actions">
+        <button id="btn-mute" type="button">Mute</button>
+        <button id="btn-menu" type="button">Menu</button>
+        <button id="btn-undo" type="button">Undo</button>
+        <button id="btn-reset" type="button">Reset</button>
+        <button id="btn-next" type="button" class="hidden">Next Chamber</button>
+      </div>
+    </footer>
+  </div>
+  <script>
+/**
+ * Global namespace, configuration settings, and constants for Fresnel Planisphere.
+ */
+window.FP = window.FP || {};
+
+FP.Config = {
+  CANVAS_WIDTH: 900,
+  CANVAS_HEIGHT: 700,
+  CENTER_X: 450,
+  CENTER_Y: 350,
+
+  // Planisphere geometry
+  NOTCH_COUNT: 12, // 30 degrees per notch
+  SNAP_DEGREES: 15, // 15-degree rotational snapping
+  ALIGNMENT_TOLERANCE_DEG: 7.5, // Adjustable angular tolerance
+  ROTATION_LERP_SPEED: 14, // Smooth animation speed
+  BEACON_RADIUS: 34,
+  RING_RADII: [85, 140, 195, 250],
+  RING_THICKNESS: 34,
+  OUTER_CHAMBER_RADIUS: 305,
+
+  // Polarity & beam constants
+  POLARITY: {
+    POSITIVE: "positive", // Warm Amber (+)
+    NEGATIVE: "negative", // Cool Cyan (-)
+    NEUTRAL: "neutral"    // White lighthouse beam
+  },
+
+  // Win / Lose thresholds
+  MAX_SURGES: 3,
+  PORTAL_STABILIZE_SECONDS: 1.5,
+  LEVEL2_TIMER_SECONDS: 120,
+  FOG_CRITICAL_THRESHOLD: 0.75,
+
+  // Visual palette
+  COLORS: {
+    BG_INNER: "#0c1824",
+    BG_OUTER: "#050a10",
+    BRASS: "#c99e52",
+    BRASS_DARK: "#5a4522",
+    BRASS_HIGHLIGHT: "#f0cf88",
+    AMBER: "#ffb84d",
+    CYAN: "#4de8ff",
+    NEUTRAL_BEAM: "#fff4d6",
+    PORTAL_IDLE: "#384f66",
+    PORTAL_ACTIVE: "#7effb2",
+    DANGER: "#ff5c5c",
+    MIST: "rgba(180, 215, 235, 0.22)"
+  }
+};
+
+FP.State = {
+  levelIndex: 0,
+  selectedRing: 0,
+  selectedType: "ring", // "ring" | "prism" | "polarity"
+  selectedIndex: 0,
+  moves: 0,
+  surges: 0,
+  showConstellationOverlay: false,
+  portalChargeTimer: 0,
+  transitionTimer: 0,
+  elapsedTime: 0,
+  screenState: "menu", // "menu" | "playing"
+  status: "playing", // "playing" | "won" | "lost"
+  undoStack: [],
+  rings: [],
+  prismNodes: [],
+  beams: [],
+  constellations: [],
+  completedConstellations: 0,
+  totalConstellations: 0,
+  polarityBlocks: [],
+  polarityPairs: [],
+  polarityRejections: [],
+  opticalBridges: [],
+  portals: [],
+  hazards: [],
+  fogBand: {
+    enabled: false,
+    active: false,
+    x: 0,
+    width: 150,
+    cycleDuration: 8.0,
+    sweepDuration: 5.0
+  },
+  timerActive: false,
+  fogTimer: 0,
+  fogIntensity: 0
+};
+
+
+/**
+ * Lightweight Web Audio API sound effects (no external audio files).
+ */
+window.FP = window.FP || {};
+
+FP.Audio = {
+  ctx: null,
+  muted: false,
+
+  ensureContext() {
+    if (this.muted) return null;
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
+    return this.ctx;
+  },
+
+  tone(freq, duration = 0.08, type = "sine", gainVal = 0.08, delay = 0) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  },
+
+  playRotate() {
+    this.tone(240, 0.05, "triangle", 0.05);
+  },
+
+  playAlign() {
+    this.tone(523.25, 0.14, "sine", 0.07);
+    this.tone(659.25, 0.18, "sine", 0.06, 0.06);
+  },
+
+  playBridge() {
+    this.tone(440, 0.2, "sine", 0.07);
+    this.tone(554.37, 0.22, "sine", 0.06, 0.04);
+  },
+
+  playFogWarning() {
+    this.tone(130, 0.35, "sawtooth", 0.04);
+  },
+
+  playPortal() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this.tone(f, 0.25, "sine", 0.07, i * 0.07);
+    });
+  },
+
+  toggleMute() {
+    this.muted = !this.muted;
+    return this.muted;
+  }
+};
+
+
+/**
+ * Reusable Planisphere & Prism Node objects for the central optical assembly.
+ */
+window.FP = window.FP || {};
+
+FP.PlanisphereNode = class PlanisphereNode {
+  constructor({
+    id,
+    ringIndex = 0,
+    notch = 0,
+    size = 14,
+    rotationAngle = 0,
+    targetAngle = 0,
+    polarity = "neutral"
+  }) {
+    this.id = id;
+    this.ringIndex = ringIndex;
+    this.notch = notch;
+    this.size = size;
+    this.rotationAngle = rotationAngle;
+    this.targetAngle = targetAngle;
+    this.polarity = polarity;
+    this.alignmentStatus = "misaligned"; // "aligned" | "misaligned"
+    this.activationState = "idle";       // "idle" | "active"
+    this.position = this.computePosition();
+    this.updateAlignment();
+  }
+
+  computePosition() {
+    const cfg = FP.Config;
+    const r = cfg.RING_RADII[this.ringIndex] || cfg.BEACON_RADIUS + 24;
+    const angle = (this.notch / cfg.NOTCH_COUNT) * Math.PI * 2 - Math.PI / 2;
+    return {
+      x: cfg.CENTER_X + Math.cos(angle) * r,
+      y: cfg.CENTER_Y + Math.sin(angle) * r
+    };
+  }
+
+  rotate(stepRad = Math.PI / 2) {
+    this.rotationAngle = (this.rotationAngle + stepRad) % (Math.PI * 2);
+    this.updateAlignment();
+  }
+
+  isAligned() {
+    const diff = Math.abs(this.rotationAngle - this.targetAngle) % (Math.PI * 2);
+    return diff < 0.05 || Math.abs(diff - Math.PI * 2) < 0.05;
+  }
+
+  updateAlignment() {
+    this.alignmentStatus = this.isAligned() ? "aligned" : "misaligned";
+  }
+
+  setActive(active) {
+    this.activationState = active ? "active" : "idle";
+  }
+};
+
+
+/**
+ * Level definitions and level management for Fresnel Planisphere.
+ */
+window.FP = window.FP || {};
+
+FP.Levels = {
+  data: [
+    {
+      id: 1,
+      name: "1 â€” The Foundation",
+      description: "Align the inner star-wheel apertures to bridge the Amber (+) and Cyan (-) blocks and ignite the Sky Portal.",
+      rings: [
+        {
+          rotation: 2,
+          apertures: [
+            { notch: 0, filter: "positive" },
+            { notch: 6, filter: "negative" }
+          ]
+        },
+        {
+          rotation: 4,
+          apertures: [
+            { notch: 0, filter: "neutral" },
+            { notch: 6, filter: "neutral" }
+          ]
+        }
+      ],
+      constellations: [
+        {
+          id: "beacon_axis",
+          name: "The Beacon Axis",
+          nodes: [
+            { ringIndex: 0, notch: 0 },
+            { ringIndex: 1, notch: 0 },
+            { ringIndex: 0, notch: 6 },
+            { ringIndex: 1, notch: 6 }
+          ]
+        }
+      ],
+      polarityBlocks: [],
+      prismNodes: [
+        { id: "p1", ringIndex: 0, notch: 0, rotationAngle: Math.PI / 2, targetAngle: 0, polarity: "positive" },
+        { id: "p2", ringIndex: 1, notch: 6, rotationAngle: Math.PI / 2, targetAngle: 0, polarity: "negative" }
+      ],
+      portals: [
+        { notch: 3, requiredConstellations: 1, requiredPolarityPairs: 0 }
+      ],
+      hazards: []
+    },
+    {
+      id: 2,
+      name: "2 â€” The Brass Works",
+      description: "Align all 4 star-wheels and prisms, form 3 stable polarity bridges, and reveal both constellations before sea-fog overwhelms the tower.",
+      rings: [
+        {
+          rotation: 2,
+          linkedTo: { ringIndex: 1, ratio: -1 },
+          apertures: [
+            { notch: 0, filter: "positive" },
+            { notch: 6, filter: "negative" }
+          ]
+        },
+        {
+          rotation: 10,
+          apertures: [
+            { notch: 0, filter: "neutral" },
+            { notch: 6, filter: "neutral" }
+          ]
+        },
+        {
+          rotation: 2,
+          apertures: [
+            { notch: 0, filter: "neutral" },
+            { notch: 6, filter: "neutral" }
+          ]
+        },
+        {
+          rotation: 10,
+          apertures: [
+            { notch: 0, filter: "positive" },
+            { notch: 6, filter: "negative" }
+          ]
+        }
+      ],
+      prismNodes: [
+        { id: "p1", ringIndex: 0, notch: 0, rotationAngle: Math.PI / 2, targetAngle: 0, polarity: "positive" },
+        { id: "p2", ringIndex: 1, notch: 0, rotationAngle: 0, targetAngle: 0, polarity: "positive" },
+        { id: "p3", ringIndex: 2, notch: 6, rotationAngle: Math.PI / 2, targetAngle: 0, polarity: "negative" },
+        { id: "p4", ringIndex: 3, notch: 6, rotationAngle: 0, targetAngle: 0, polarity: "negative" }
+      ],
+      constellations: [
+        {
+          id: "brass_triad",
+          name: "Brass Triad",
+          nodes: [
+            { ringIndex: 0, notch: 0 },
+            { ringIndex: 1, notch: 0 },
+            { ringIndex: 2, notch: 0 },
+            { ringIndex: 3, notch: 0 }
+          ]
+        },
+        {
+          id: "storm_arc",
+          name: "Storm Arc",
+          nodes: [
+            { ringIndex: 0, notch: 6 },
+            { ringIndex: 1, notch: 6 },
+            { ringIndex: 2, notch: 6 },
+            { ringIndex: 3, notch: 6 }
+          ]
+        }
+      ],
+      polarityBlocks: [
+        { id: "pos-1", notch: 0, polarity: "positive" },
+        { id: "neg-1", notch: 1, polarity: "negative" },
+        { id: "pos-2", notch: 4, polarity: "positive" },
+        { id: "neg-2", notch: 5, polarity: "negative" },
+        { id: "pos-3", notch: 8, polarity: "positive" },
+        { id: "neg-3", notch: 10, polarity: "negative" }
+      ],
+      portals: [
+        { notch: 3, requiredConstellations: 2, requiredPolarityPairs: 3 }
+      ],
+      hazards: []
+    }
+  ],
+
+  load(index) {
+    const clamped = Math.max(0, Math.min(index, this.data.length - 1));
+    const template = this.data[clamped];
+    const S = FP.State;
+
+    S.levelIndex = clamped;
+    S.selectedRing = 0;
+    S.selectedType = "ring";
+    S.selectedIndex = 0;
+    S.moves = 0;
+    S.surges = 0;
+    S.portalChargeTimer = 0;
+    S.transitionTimer = 0;
+    S.status = "playing";
+    S.undoStack = [];
+
+    S.rings = template.rings.map((r) => {
+      const deg = (r.rotation * (360 / FP.Config.NOTCH_COUNT)) % 360;
+      const targetDeg = r.targetDeg !== undefined ? r.targetDeg : 0;
+      return {
+        rotation: r.rotation,
+        rotationDeg: deg,
+        visualAngleDeg: deg,
+        targetDeg,
+        isAligned: false,
+        linkedTo: r.linkedTo ? { ...r.linkedTo } : null,
+        apertures: r.apertures.map((a) => ({ ...a }))
+      };
+    });
+
+    S.constellations = template.constellations.map((c) => ({
+      id: c.id,
+      name: c.name,
+      complete: false,
+      revealedCount: 0,
+      nodes: c.nodes.map((n) => ({ ...n, lit: false }))
+    }));
+    S.completedConstellations = 0;
+    S.totalConstellations = S.constellations.length;
+
+    S.polarityBlocks = template.polarityBlocks.map((b, idx) => {
+      const a = (b.notch / FP.Config.NOTCH_COUNT) * Math.PI * 2 - Math.PI / 2;
+      const r = FP.Config.OUTER_CHAMBER_RADIUS;
+      return {
+        id: b.id || `${b.polarity}-${idx + 1}`,
+        notch: b.notch,
+        polarity: b.polarity,
+        radius: 20,
+        position: {
+          x: FP.Config.CENTER_X + Math.cos(a) * r,
+          y: FP.Config.CENTER_Y + Math.sin(a) * r
+        },
+        powered: false,
+        connectionState: "disconnected" // "disconnected" | "connected" | "surge"
+      };
+    });
+
+    S.portals = template.portals.map((p) => ({
+      ...p,
+      active: false
+    }));
+
+    S.hazards = template.hazards.map((h) => ({ ...h }));
+
+    S.prismNodes = (template.prismNodes || []).map(
+      (p) => new FP.PlanisphereNode(p)
+    );
+
+    // Enable dynamic sea-fog refraction band & 120s countdown on Level 2+ (disabled in Level 1)
+    const isFogLevel = template.id >= 2;
+    S.fogBand.enabled = isFogLevel;
+    S.fogBand.active = false;
+    S.fogBand.x = -S.fogBand.width;
+    S.timerActive = isFogLevel;
+    S.fogTimer = isFogLevel ? FP.Config.LEVEL2_TIMER_SECONDS : 0;
+    S.fogIntensity = 0;
+
+    FP.Mechanics.evaluate();
+  },
+
+  current() {
+    return this.data[FP.State.levelIndex];
+  }
+};
+
+
+/**
+ * Core game mechanics: ring rotation, beam propagation, constellations,
+ * polarity circuits, hazards, and win/lose evaluation.
+ */
+window.FP = window.FP || {};
+
+FP.Mechanics = {
+  normalizeNotch(notch) {
+    const n = FP.Config.NOTCH_COUNT;
+    return ((notch % n) + n) % n;
+  },
+
+  getBlockAABB(x, y, halfSize = 18) {
+    return {
+      left: x - halfSize,
+      right: x + halfSize,
+      top: y - halfSize,
+      bottom: y + halfSize
+    };
+  },
+
+  aabbOverlap(a, b) {
+    return !(
+      a.right <= b.left ||
+      a.left >= b.right ||
+      a.bottom <= b.top ||
+      a.top >= b.bottom
+    );
+  },
+
+  isWithinPlayableArea(aabb) {
+    const margin = 14;
+    return (
+      aabb.left >= margin &&
+      aabb.right <= FP.Config.CANVAS_WIDTH - margin &&
+      aabb.top >= margin &&
+      aabb.bottom <= FP.Config.CANVAS_HEIGHT - margin
+    );
+  },
+
+  canPlacePolarityBlock(blockIndex, targetNotch) {
+    const S = FP.State;
+    const N = FP.Config.NOTCH_COUNT;
+    const n = this.normalizeNotch(targetNotch);
+    const a = (n / N) * Math.PI * 2 - Math.PI / 2;
+    const r = FP.Config.OUTER_CHAMBER_RADIUS;
+    const x = FP.Config.CENTER_X + Math.cos(a) * r;
+    const y = FP.Config.CENTER_Y + Math.sin(a) * r;
+    const candidateBox = this.getBlockAABB(x, y, 18);
+
+    if (!this.isWithinPlayableArea(candidateBox)) return false;
+
+    for (let i = 0; i < S.polarityBlocks.length; i++) {
+      if (i === blockIndex) continue;
+      const other = S.polarityBlocks[i];
+      const otherBox = this.getBlockAABB(other.position.x, other.position.y, 18);
+      if (this.aabbOverlap(candidateBox, otherBox)) return false;
+    }
+    return true;
+  },
+
+  movePolarityBlock(blockIndex, deltaNotch) {
+    const S = FP.State;
+    const block = S.polarityBlocks[blockIndex];
+    if (!block || S.status !== "playing") return false;
+    if (block.locked) {
+      // Locked in a stable bridge; must be deliberately disconnected first
+      block.invalidTimer = 0.25;
+      return false;
+    }
+
+    const targetNotch = this.normalizeNotch(block.notch + deltaNotch);
+    if (!this.canPlacePolarityBlock(blockIndex, targetNotch)) {
+      block.invalidTimer = 0.45;
+      return false;
+    }
+
+    block.notch = targetNotch;
+    block.invalidTimer = 0;
+    S.moves += 1;
+    if (FP.Audio) FP.Audio.playRotate();
+    this.evaluate();
+    return true;
+  },
+
+  disconnectPolarityBlock(blockIndex) {
+    const S = FP.State;
+    const block = S.polarityBlocks[blockIndex];
+    if (!block || !block.locked) return;
+    block.locked = false;
+    if (block.pairedWith) {
+      const partner = S.polarityBlocks.find((b) => b.id === block.pairedWith);
+      if (partner) partner.locked = false;
+    }
+    this.evaluate();
+  },
+
+  normalizeDeg(deg) {
+    return ((deg % 360) + 360) % 360;
+  },
+
+  snapDeg(deg) {
+    const snap = FP.Config.SNAP_DEGREES;
+    return this.normalizeDeg(Math.round(deg / snap) * snap);
+  },
+
+  rotateRing(ringIndex, deltaSteps) {
+    this.rotateRingDeg(ringIndex, deltaSteps * FP.Config.SNAP_DEGREES);
+  },
+
+  rotateRingDeg(ringIndex, deltaDeg) {
+    const S = FP.State;
+    if (S.status !== "playing") return;
+    if (ringIndex < 0 || ringIndex >= S.rings.length) return;
+
+    // Save undo snapshot
+    S.undoStack.push(S.rings.map((r) => r.rotationDeg));
+
+    const applyDelta = (ring, dDeg) => {
+      ring.rotationDeg = this.snapDeg(ring.rotationDeg + dDeg);
+      ring.rotation = this.normalizeNotch(
+        Math.round(ring.rotationDeg / (360 / FP.Config.NOTCH_COUNT))
+      );
+    };
+
+    const ring = S.rings[ringIndex];
+    applyDelta(ring, deltaDeg);
+
+    if (ring.linkedTo) {
+      const target = S.rings[ring.linkedTo.ringIndex];
+      if (target) {
+        applyDelta(target, deltaDeg * ring.linkedTo.ratio);
+      }
+    }
+
+    S.moves += 1;
+    if (FP.Audio) FP.Audio.playRotate();
+    this.evaluate();
+  },
+
+  undo() {
+    const S = FP.State;
+    if (S.status !== "playing" || S.undoStack.length === 0) return;
+
+    const prev = S.undoStack.pop();
+    prev.forEach((deg, idx) => {
+      if (S.rings[idx]) {
+        S.rings[idx].rotationDeg = deg;
+        S.rings[idx].rotation = this.normalizeNotch(
+          Math.round(deg / (360 / FP.Config.NOTCH_COUNT))
+        );
+      }
+    });
+    S.moves = Math.max(0, S.moves - 1);
+    this.evaluate();
+  },
+
+  evaluate() {
+    const S = FP.State;
+    const N = FP.Config.NOTCH_COUNT;
+
+    // Reset dynamic states
+    S.beams = [];
+    const tol = FP.Config.ALIGNMENT_TOLERANCE_DEG;
+    S.rings.forEach((ring) => {
+      let diff = Math.abs(ring.rotationDeg - (ring.targetDeg || 0));
+      if (diff > 180) diff = 360 - diff;
+      ring.isAligned = diff <= tol;
+    });
+    S.prismNodes.forEach((node) => {
+      node.updateAlignment();
+      node.setActive(false);
+    });
+    S.constellations.forEach((c) => {
+      c.complete = false;
+      c.nodes.forEach((n) => {
+        n.lit = false;
+      });
+    });
+    S.polarityBlocks.forEach((b) => {
+      b.powered = false;
+      b.pairedWith = null;
+      b.connectionState = "disconnected";
+      const a = (b.notch / N) * Math.PI * 2 - Math.PI / 2;
+      b.position = {
+        x: FP.Config.CENTER_X + Math.cos(a) * FP.Config.OUTER_CHAMBER_RADIUS,
+        y: FP.Config.CENTER_Y + Math.sin(a) * FP.Config.OUTER_CHAMBER_RADIUS
+      };
+    });
+
+    // Propagate radial beams from the central beacon across all 12 notches
+    for (let notch = 0; notch < N; notch++) {
+      let polarity = FP.Config.POLARITY.NEUTRAL;
+      let blocked = false;
+      let maxRingReached = -1;
+
+      for (let rIdx = 0; rIdx < S.rings.length; rIdx++) {
+        const ring = S.rings[rIdx];
+        const localNotch = this.normalizeNotch(notch - ring.rotation);
+        const aperture = ring.apertures.find((a) => a.notch === localNotch);
+
+        if (!aperture) {
+          blocked = true;
+          break;
+        }
+
+        // Check mist hazard
+        const hasMist = S.hazards.some(
+          (h) => h.type === "mist" && h.ringIndex === rIdx && h.notch === notch
+        );
+        if (hasMist) {
+          blocked = true;
+          break;
+        }
+
+        if (aperture.filter !== FP.Config.POLARITY.NEUTRAL) {
+          if (
+            polarity !== FP.Config.POLARITY.NEUTRAL &&
+            polarity !== aperture.filter
+          ) {
+            // Opposite filters cancel to neutral
+            polarity = FP.Config.POLARITY.NEUTRAL;
+          } else {
+            polarity = aperture.filter;
+          }
+        }
+
+        maxRingReached = rIdx;
+
+        // Activate any aligned prism node at (rIdx, notch) unless obscured by sea-fog
+        S.prismNodes.forEach((pNode) => {
+          const inFog =
+            S.fogBand.enabled &&
+            S.fogBand.active &&
+            Math.abs(pNode.position.x - S.fogBand.x) <= S.fogBand.width * 0.5;
+          pNode.fogged = inFog;
+          if (!inFog && pNode.ringIndex === rIdx && pNode.notch === notch && pNode.isAligned()) {
+            pNode.setActive(true);
+          }
+        });
+
+        // Light up any constellation node at (rIdx, notch)
+        S.constellations.forEach((c) => {
+          c.nodes.forEach((node) => {
+            if (node.ringIndex === rIdx && node.notch === notch) {
+              node.lit = true;
+            }
+          });
+        });
+      }
+
+      if (maxRingReached >= 0) {
+        S.beams.push({
+          notch,
+          polarity,
+          maxRingReached,
+          reachedOuter: !blocked
+        });
+      }
+
+      // Power polarity blocks on the outer chamber if beam reached outer edge
+      if (!blocked) {
+        S.polarityBlocks.forEach((block) => {
+          if (block.notch === notch) {
+            if (
+              polarity === block.polarity ||
+              polarity === FP.Config.POLARITY.NEUTRAL
+            ) {
+              block.powered = true;
+              block.connectionState = "connected";
+            } else {
+              // Mismatched polarity triggers a surge
+              block.connectionState = "surge";
+              S.surges = Math.min(FP.Config.MAX_SURGES, S.surges + 1);
+            }
+          }
+        });
+      }
+    }
+
+    // Build stable optical bridges from compatible pairs (unless disrupted by sea-fog)
+    S.opticalBridges = S.polarityPairs.map((pair, idx) => {
+      pair.a.locked = true;
+      pair.b.locked = true;
+      const midX = (pair.a.position.x + pair.b.position.x) * 0.5;
+      const fogDisrupted =
+        S.fogBand.enabled &&
+        S.fogBand.active &&
+        Math.abs(midX - S.fogBand.x) <= S.fogBand.width * 0.5;
+      return {
+        id: `bridge-${idx + 1}`,
+        a: pair.a,
+        b: pair.b,
+        fogged: fogDisrupted,
+        stable: !fogDisrupted,
+        stability: fogDisrupted ? 0.25 : 1.0
+      };
+    });
+
+    // Check constellation completion & gradual reveal (integrates bridge stability)
+    let completedConstellations = 0;
+    const hasStableBridge = S.opticalBridges.some((br) => br.stable);
+    S.constellations.forEach((c) => {
+      c.revealedCount = c.nodes.filter((n) => n.lit).length;
+      const nodesLit = c.revealedCount === c.nodes.length && c.nodes.length > 0;
+      c.complete = nodesLit && (S.polarityPairs.length === 0 || hasStableBridge);
+      if (c.complete) completedConstellations += 1;
+    });
+    S.completedConstellations = completedConstellations;
+    S.totalConstellations = S.constellations.length;
+
+    // Evaluate adjacent polarity block pairings (1 pairing per block)
+    S.polarityPairs = [];
+    S.polarityRejections = [];
+    for (let i = 0; i < S.polarityBlocks.length; i++) {
+      for (let j = i + 1; j < S.polarityBlocks.length; j++) {
+        const a = S.polarityBlocks[i];
+        const b = S.polarityBlocks[j];
+        const diff = Math.abs(a.notch - b.notch);
+        const isAdjacent = diff === 1 || diff === N - 1;
+        if (!isAdjacent) continue;
+
+        if (a.polarity !== b.polarity) {
+          if (!a.pairedWith && !b.pairedWith) {
+            a.pairedWith = b.id;
+            b.pairedWith = a.id;
+            S.polarityPairs.push({ a, b });
+          }
+        } else {
+          S.polarityRejections.push({ a, b });
+        }
+      }
+    }
+
+    // Check opposite polarity pairs (+ and - both powered, or paired)
+    const posPowered = S.polarityBlocks.filter(
+      (b) => b.polarity === FP.Config.POLARITY.POSITIVE && b.powered
+    ).length;
+    const negPowered = S.polarityBlocks.filter(
+      (b) => b.polarity === FP.Config.POLARITY.NEGATIVE && b.powered
+    ).length;
+    const polarityPairs = Math.max(
+      S.polarityPairs.length,
+      Math.min(posPowered, negPowered)
+    );
+
+    // Update Sky Portals: require all required constellations, prism alignment, & stable bridges
+    const stableBridges = (S.opticalBridges || []).filter((br) => br.stable).length;
+    const allPrismsAligned =
+      S.prismNodes.length === 0 ||
+      S.prismNodes.every((n) => n.alignmentStatus === "aligned");
+
+    S.portals.forEach((p) => {
+      const reqConst = p.requiredConstellations || 0;
+      const reqBridges = p.requiredPolarityPairs || 0;
+      p.active =
+        allPrismsAligned &&
+        completedConstellations >= reqConst &&
+        Math.max(stableBridges, polarityPairs) >= reqBridges;
+    });
+
+    // Check lose condition
+    if (S.surges >= FP.Config.MAX_SURGES) {
+      S.status = "lost";
+    }
+  },
+
+  update(dt) {
+    const S = FP.State;
+    S.elapsedTime += dt;
+
+    // Automatic progression to next level after completion message
+    if (S.status === "won") {
+      if (S.levelIndex < FP.Levels.data.length - 1) {
+        S.transitionTimer += dt;
+        if (S.transitionTimer >= 2.5) {
+          FP.Levels.load(S.levelIndex + 1);
+        }
+      }
+      return;
+    }
+
+    // Predictable sea-fog refraction band cycle with safe intervals (Level 2)
+    if (S.fogBand.enabled && S.status === "playing") {
+      const cyclePos = S.elapsedTime % S.fogBand.cycleDuration;
+      if (cyclePos < S.fogBand.sweepDuration) {
+        S.fogBand.active = true;
+        const progress = cyclePos / S.fogBand.sweepDuration;
+        S.fogBand.x =
+          -S.fogBand.width * 0.5 +
+          progress * (FP.Config.CANVAS_WIDTH + S.fogBand.width);
+      } else {
+        S.fogBand.active = false;
+      }
+      this.evaluate();
+    }
+
+    // 120-second fog countdown & gradual intensity (Level 2)
+    if (S.timerActive && S.status === "playing") {
+      S.fogTimer = Math.max(0, S.fogTimer - dt);
+      S.fogIntensity = 1 - S.fogTimer / FP.Config.LEVEL2_TIMER_SECONDS;
+      if (S.fogTimer <= 0) {
+        S.status = "lost";
+      }
+    }
+
+    // Smooth rotational animation with shortest-path 0/360 wrapping
+    const speed = FP.Config.ROTATION_LERP_SPEED;
+    S.polarityBlocks.forEach((b) => {
+      if (b.invalidTimer > 0) b.invalidTimer = Math.max(0, b.invalidTimer - dt);
+    });
+    S.rings.forEach((ring) => {
+      let diff = ring.rotationDeg - ring.visualAngleDeg;
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      if (Math.abs(diff) < 0.1) {
+        ring.visualAngleDeg = ring.rotationDeg;
+      } else {
+        ring.visualAngleDeg = this.normalizeDeg(
+          ring.visualAngleDeg + diff * Math.min(1, dt * speed)
+        );
+      }
+    });
+
+    if (S.status !== "playing") return;
+
+    const allPortalsActive =
+      S.portals.length > 0 && S.portals.every((p) => p.active);
+
+    if (allPortalsActive) {
+      S.portalChargeTimer += dt;
+      if (S.portalChargeTimer >= FP.Config.PORTAL_STABILIZE_SECONDS) {
+        S.status = "won";
+        if (FP.Audio) FP.Audio.playPortal();
+      }
+    } else {
+      S.portalChargeTimer = 0;
+    }
+  }
+};
+
+
+/**
+ * HTML5 Canvas renderer for Fresnel Planisphere.
+ */
+window.FP = window.FP || {};
+
+FP.Renderer = {
+  ctx: null,
+  canvas: null,
+  dpr: 1,
+
+  init(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.resize();
+    window.addEventListener("resize", () => this.resize());
+  },
+
+  resize() {
+    if (!this.canvas || !this.ctx) return;
+    const cfg = FP.Config;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // Maintain logical 900x700 coordinate system with crisp HiDPI backing store
+    this.canvas.width = cfg.CANVAS_WIDTH * this.dpr;
+    this.canvas.height = cfg.CANVAS_HEIGHT * this.dpr;
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  },
+
+  notchToAngle(notch) {
+    return (notch / FP.Config.NOTCH_COUNT) * Math.PI * 2 - Math.PI / 2;
+  },
+
+  getPolarityColor(polarity) {
+    const C = FP.Config.COLORS;
+    if (polarity === FP.Config.POLARITY.POSITIVE) return C.AMBER;
+    if (polarity === FP.Config.POLARITY.NEGATIVE) return C.CYAN;
+    return C.NEUTRAL_BEAM;
+  },
+
+  render() {
+    const ctx = this.ctx;
+    const cfg = FP.Config;
+    const S = FP.State;
+
+    ctx.clearRect(0, 0, cfg.CANVAS_WIDTH, cfg.CANVAS_HEIGHT);
+
+    this.drawBackground(ctx, cfg);
+    this.drawBeams(ctx, cfg, S);
+    this.drawRings(ctx, cfg, S);
+    this.drawPrismNodes(ctx, cfg, S);
+    this.drawConstellations(ctx, cfg, S);
+    this.drawPolarityBlocks(ctx, cfg, S);
+    this.drawPortals(ctx, cfg, S);
+    this.drawHazards(ctx, cfg, S);
+    this.drawSeaFogBand(ctx, cfg, S);
+    this.drawBeaconCore(ctx, cfg);
+
+    if (S.levelIndex === 0 && S.status === "playing") {
+      ctx.save();
+      ctx.fillStyle = "rgba(8, 16, 24, 0.78)";
+      ctx.strokeStyle = "rgba(201, 158, 82, 0.45)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(cfg.CENTER_X - 270, 18, 540, 28, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#e6eef5";
+      ctx.font = "12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(
+        "Click a ring (or W/S) to select â€¢ Q/E or Drag to rotate â€¢ Click diamond prisms to align",
+        cfg.CENTER_X,
+        32
+      );
+      ctx.restore();
+    }
+  },
+
+  drawBackground(ctx, cfg) {
+    const t = FP.State.elapsedTime || 0;
+
+    // Deep coastal night sky base
+    const grad = ctx.createRadialGradient(
+      cfg.CENTER_X,
+      cfg.CENTER_Y,
+      20,
+      cfg.CENTER_X,
+      cfg.CENTER_Y,
+      cfg.OUTER_CHAMBER_RADIUS + 180
+    );
+    grad.addColorStop(0, cfg.COLORS.BG_INNER);
+    grad.addColorStop(0.65, "#08121c");
+    grad.addColorStop(1, cfg.COLORS.BG_OUTER);
+
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, cfg.CANVAS_WIDTH, cfg.CANVAS_HEIGHT);
+
+    // 1. Star-filled night sky & sweeping outer lighthouse beam (visible in corners)
+    this.drawNightSkyAndWaves(ctx, cfg, t);
+
+    // 2. Arched observation windows & metallic platforms
+    this.drawLighthouseArchitecture(ctx, cfg, t);
+
+    // 3. Circular Fresnel lens stepped glass rings (subtle, behind puzzle)
+    this.drawFresnelLensBackdrop(ctx, cfg);
+
+    // Screen boundary / lighthouse chamber frame
+    ctx.strokeStyle = "rgba(201, 158, 82, 0.22)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(12, 12, cfg.CANVAS_WIDTH - 24, cfg.CANVAS_HEIGHT - 24);
+
+    // Outer chamber brass rim
+    ctx.beginPath();
+    ctx.arc(cfg.CENTER_X, cfg.CENTER_Y, cfg.OUTER_CHAMBER_RADIUS, 0, Math.PI * 2);
+    ctx.strokeStyle = cfg.COLORS.BRASS_DARK;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Radial notch ticks
+    for (let i = 0; i < cfg.NOTCH_COUNT; i++) {
+      const a = this.notchToAngle(i);
+      const r1 = cfg.BEACON_RADIUS + 8;
+      const r2 = cfg.OUTER_CHAMBER_RADIUS;
+      ctx.beginPath();
+      ctx.moveTo(cfg.CENTER_X + Math.cos(a) * r1, cfg.CENTER_Y + Math.sin(a) * r1);
+      ctx.lineTo(cfg.CENTER_X + Math.cos(a) * r2, cfg.CENTER_Y + Math.sin(a) * r2);
+      ctx.strokeStyle = "rgba(201, 158, 82, 0.12)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  },
+
+  drawNightSkyAndWaves(ctx, cfg, t) {
+    ctx.save();
+    // Twinkling stars
+    for (let i = 0; i < 42; i++) {
+      const sx = ((i * 197 + 43) % (cfg.CANVAS_WIDTH - 40)) + 20;
+      const sy = ((i * 131 + 29) % 360) + 20;
+      const dist = Math.hypot(sx - cfg.CENTER_X, sy - cfg.CENTER_Y);
+      if (dist < cfg.OUTER_CHAMBER_RADIUS + 20) continue;
+
+      const alpha = 0.25 + 0.35 * Math.sin(t * 1.6 + i);
+      ctx.fillStyle = `rgba(220, 238, 255, ${alpha.toFixed(2)})`;
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+
+    // Animated sweeping outer lighthouse beam
+    const sweepAngle = Math.sin(t * 0.35) * 0.55 - Math.PI / 2;
+    const beamGrad = ctx.createRadialGradient(
+      cfg.CENTER_X,
+      cfg.CENTER_Y,
+      cfg.OUTER_CHAMBER_RADIUS,
+      cfg.CENTER_X,
+      cfg.CENTER_Y,
+      cfg.CANVAS_WIDTH * 0.75
+    );
+    beamGrad.addColorStop(0, "rgba(255, 224, 150, 0.10)");
+    beamGrad.addColorStop(1, "rgba(255, 224, 150, 0)");
+
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(cfg.CENTER_X, cfg.CENTER_Y);
+    ctx.arc(cfg.CENTER_X, cfg.CENTER_Y, cfg.CANVAS_WIDTH * 0.75, sweepAngle - 0.14, sweepAngle + 0.14);
+    ctx.closePath();
+    ctx.fill();
+
+    // Distant ocean waves along the bottom horizon
+    for (let layer = 0; layer < 2; layer++) {
+      ctx.beginPath();
+      const baseY = cfg.CANVAS_HEIGHT - 42 + layer * 16;
+      ctx.moveTo(0, cfg.CANVAS_HEIGHT);
+      for (let x = 0; x <= cfg.CANVAS_WIDTH; x += 24) {
+        const y = baseY + Math.sin(x * 0.02 + t * (1.2 + layer * 0.5) + layer) * 5;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(cfg.CANVAS_WIDTH, cfg.CANVAS_HEIGHT);
+      ctx.closePath();
+      ctx.fillStyle = layer === 0 ? "rgba(18, 48, 72, 0.38)" : "rgba(10, 28, 44, 0.55)";
+      ctx.fill();
+    }
+    ctx.restore();
+  },
+
+  drawLighthouseArchitecture(ctx, cfg, t) {
+    ctx.save();
+    // Side observation window frames
+    const windows = [
+      { x: 36, y: 120, w: 72, h: 170 },
+      { x: cfg.CANVAS_WIDTH - 108, y: 120, w: 72, h: 170 }
+    ];
+    windows.forEach((win) => {
+      ctx.strokeStyle = "rgba(115, 90, 45, 0.35)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(win.x, win.y, win.w, win.h);
+      ctx.beginPath();
+      ctx.moveTo(win.x + win.w / 2, win.y);
+      ctx.lineTo(win.x + win.w / 2, win.y + win.h);
+      ctx.stroke();
+    });
+
+    // Metallic platforms & glowing optical instruments on lower flanks
+    const platforms = [
+      { x: 24, y: 555, w: 120, h: 14, instX: 70 },
+      { x: cfg.CANVAS_WIDTH - 144, y: 555, w: 120, h: 14, instX: cfg.CANVAS_WIDTH - 70 }
+    ];
+    platforms.forEach((p, idx) => {
+      ctx.fillStyle = "rgba(38, 48, 60, 0.75)";
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+      ctx.strokeStyle = "rgba(201, 158, 82, 0.3)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(p.x, p.y, p.w, p.h);
+
+      // Glowing optical instrument (brass gauge / prism stand)
+      const glow = 0.45 + 0.25 * Math.sin(t * 2.2 + idx);
+      ctx.beginPath();
+      ctx.arc(p.instX, p.y - 14, 9, 0, Math.PI * 2);
+      ctx.fillStyle = idx === 0
+        ? `rgba(255, 184, 77, ${glow.toFixed(2)})`
+        : `rgba(77, 232, 255, ${glow.toFixed(2)})`;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(201, 158, 82, 0.55)";
+      ctx.stroke();
+    });
+    ctx.restore();
+  },
+
+  drawFresnelLensBackdrop(ctx, cfg) {
+    ctx.save();
+    // Concentric stepped Fresnel glass rings
+    [60, 112, 168, 222, 278].forEach((r) => {
+      ctx.beginPath();
+      ctx.arc(cfg.CENTER_X, cfg.CENTER_Y, r, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(130, 190, 220, 0.08)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    });
+    ctx.restore();
+  },
+
+  drawBeams(ctx, cfg, S) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+
+    S.beams.forEach((beam) => {
+      const angle = this.notchToAngle(beam.notch);
+      const endRadius = beam.reachedOuter
+        ? cfg.OUTER_CHAMBER_RADIUS
+        : cfg.RING_RADII[beam.maxRingReached] + cfg.RING_THICKNESS * 0.4;
+
+      const x1 = cfg.CENTER_X + Math.cos(angle) * cfg.BEACON_RADIUS;
+      const y1 = cfg.CENTER_Y + Math.sin(angle) * cfg.BEACON_RADIUS;
+      const x2 = cfg.CENTER_X + Math.cos(angle) * endRadius;
+      const y2 = cfg.CENTER_Y + Math.sin(angle) * endRadius;
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.strokeStyle = this.getPolarityColor(beam.polarity);
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.stroke();
+    });
+
+    ctx.restore();
+  },
+
+  drawRings(ctx, cfg, S) {
+    const symbols = ["â˜‰", "â˜½", "âœ¦", "â™„"];
+
+    S.rings.forEach((ring, rIdx) => {
+      const radius = cfg.RING_RADII[rIdx];
+      const isSelected = rIdx === S.selectedRing;
+      const deg = ring.visualAngleDeg !== undefined ? ring.visualAngleDeg : (ring.rotation / cfg.NOTCH_COUNT) * 360;
+      const rotAngle = (deg * Math.PI) / 180;
+
+      ctx.save();
+      ctx.translate(cfg.CENTER_X, cfg.CENTER_Y);
+      ctx.rotate(rotAngle);
+
+      // Brass star-wheel mask body
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = ring.isAligned
+        ? "#7effb2"
+        : isSelected
+          ? cfg.COLORS.BRASS_HIGHLIGHT
+          : cfg.COLORS.BRASS_DARK;
+      ctx.lineWidth = cfg.RING_THICKNESS;
+      ctx.stroke();
+
+      // Inner & outer circular pattern rims
+      [radius - cfg.RING_THICKNESS * 0.5, radius + cfg.RING_THICKNESS * 0.5].forEach(
+        (rimR) => {
+          ctx.beginPath();
+          ctx.arc(0, 0, rimR, 0, Math.PI * 2);
+          ctx.strokeStyle = isSelected
+            ? cfg.COLORS.BRASS
+            : "rgba(201, 158, 82, 0.38)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      );
+
+      // Angle markings around the mask perimeter
+      for (let i = 0; i < cfg.NOTCH_COUNT; i++) {
+        const a = (i / cfg.NOTCH_COUNT) * Math.PI * 2 - Math.PI / 2;
+        const rIn = radius - cfg.RING_THICKNESS * 0.45;
+        const rOut = radius - cfg.RING_THICKNESS * 0.25;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * rIn, Math.sin(a) * rIn);
+        ctx.lineTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
+        ctx.strokeStyle = "rgba(240, 207, 136, 0.45)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+
+      // Directional indicator (0-notch brass pointer at top of mask)
+      const ptrY = -(radius + cfg.RING_THICKNESS * 0.52);
+      ctx.beginPath();
+      ctx.moveTo(0, ptrY - 7);
+      ctx.lineTo(5, ptrY + 3);
+      ctx.lineTo(-5, ptrY + 3);
+      ctx.closePath();
+      ctx.fillStyle = isSelected ? "#ffffff" : cfg.COLORS.BRASS;
+      ctx.fill();
+
+      // Distinct astronomical symbol etched on the mask
+      ctx.fillStyle = isSelected
+        ? "rgba(255, 244, 214, 0.85)"
+        : "rgba(201, 158, 82, 0.55)";
+      ctx.font = "14px serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(symbols[rIdx % symbols.length], 0, -(radius - 2));
+
+      // Transparent cutout openings (apertures)
+      ring.apertures.forEach((ap) => {
+        const angle = (ap.notch / cfg.NOTCH_COUNT) * Math.PI * 2 - Math.PI / 2;
+        const ax = Math.cos(angle) * radius;
+        const ay = Math.sin(angle) * radius;
+
+        ctx.beginPath();
+        ctx.arc(ax, ay, 11, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(6, 12, 18, 0.85)";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = this.getPolarityColor(ap.filter);
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    });
+
+    // Real-time angle indicator for the selected ring
+    const sel = S.rings[S.selectedRing];
+    if (sel) {
+      const angleText = `${Math.round(sel.rotationDeg ?? 0)}Â°`;
+      ctx.save();
+      ctx.fillStyle = "rgba(8, 16, 24, 0.85)";
+      ctx.strokeStyle = cfg.COLORS.BRASS;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(cfg.CENTER_X - 30, cfg.CENTER_Y + cfg.OUTER_CHAMBER_RADIUS + 14, 60, 24, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = cfg.COLORS.BRASS_HIGHLIGHT;
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(angleText, cfg.CENTER_X, cfg.CENTER_Y + cfg.OUTER_CHAMBER_RADIUS + 26);
+      ctx.restore();
+    }
+  },
+
+  drawPrismNodes(ctx, cfg, S) {
+    S.prismNodes.forEach((node, idx) => {
+      const { x, y } = node.position;
+      const color = this.getPolarityColor(node.polarity);
+      const isAligned = node.alignmentStatus === "aligned";
+      const isActive = node.activationState === "active";
+      const isSelected = S.selectedType === "prism" && S.selectedIndex === idx;
+
+      if (isSelected) {
+        ctx.beginPath();
+        ctx.arc(x, y, node.size + 6, 0, Math.PI * 2);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(node.rotationAngle);
+
+      if (isAligned) {
+        ctx.save();
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 14;
+      }
+
+      // Diamond/prism optical housing
+      ctx.beginPath();
+      ctx.moveTo(0, -node.size);
+      ctx.lineTo(node.size * 0.75, 0);
+      ctx.lineTo(0, node.size);
+      ctx.lineTo(-node.size * 0.75, 0);
+      ctx.closePath();
+
+      ctx.fillStyle = isActive ? color : "rgba(16, 28, 40, 0.9)";
+      ctx.fill();
+      ctx.lineWidth = isAligned ? 2.5 : 1.5;
+      ctx.strokeStyle = isAligned ? "#ffffff" : color;
+      ctx.stroke();
+
+      if (isAligned) ctx.restore();
+
+      ctx.restore();
+    });
+
+    // Real-time angle indicator for the selected ring
+    const sel = S.rings[S.selectedRing];
+    if (sel) {
+      const angleText = `${Math.round(sel.rotationDeg ?? 0)}Â°`;
+      ctx.save();
+      ctx.fillStyle = "rgba(8, 16, 24, 0.85)";
+      ctx.strokeStyle = cfg.COLORS.BRASS;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(cfg.CENTER_X - 30, cfg.CENTER_Y + cfg.OUTER_CHAMBER_RADIUS + 14, 60, 24, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = cfg.COLORS.BRASS_HIGHLIGHT;
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(angleText, cfg.CENTER_X, cfg.CENTER_Y + cfg.OUTER_CHAMBER_RADIUS + 26);
+      ctx.restore();
+    }
+  },
+
+  drawConstellations(ctx, cfg, S) {
+    const t = S.elapsedTime || 0;
+
+    S.constellations.forEach((c) => {
+      // Conceal unlit constellations unless overlay is toggled
+      if (c.complete || S.showConstellationOverlay) {
+        ctx.save();
+        ctx.beginPath();
+        c.nodes.forEach((node, idx) => {
+          const r = cfg.RING_RADII[node.ringIndex];
+          const a = this.notchToAngle(node.notch);
+          const x = cfg.CENTER_X + Math.cos(a) * r;
+          const y = cfg.CENTER_Y + Math.sin(a) * r;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = c.complete
+          ? "rgba(255, 244, 214, 0.85)"
+          : "rgba(255, 255, 255, 0.2)";
+        ctx.lineWidth = c.complete ? 2.5 : 1;
+        if (c.complete) {
+          ctx.setLineDash([10, 6]);
+          ctx.lineDashOffset = -t * 28;
+          ctx.shadowColor = "#fff4d6";
+          ctx.shadowBlur = 10;
+        } else {
+          ctx.setLineDash([4, 4]);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Gradually reveal individual star points as they are lit
+      c.nodes.forEach((node) => {
+        if (!node.lit && !S.showConstellationOverlay) return;
+        const r = cfg.RING_RADII[node.ringIndex];
+        const a = this.notchToAngle(node.notch);
+        const x = cfg.CENTER_X + Math.cos(a) * r;
+        const y = cfg.CENTER_Y + Math.sin(a) * r;
+
+        ctx.save();
+        if (node.lit) {
+          ctx.shadowColor = "#ffffff";
+          ctx.shadowBlur = 12;
+        }
+        ctx.beginPath();
+        ctx.arc(x, y, node.lit ? 6 : 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = node.lit ? "#ffffff" : "rgba(255,255,255,0.22)";
+        ctx.fill();
+        ctx.restore();
+      });
+    });
+  },
+
+  drawPolarityBlocks(ctx, cfg, S) {
+    const t = S.elapsedTime || 0;
+
+    // Stable optical bridges: glowing energy beams & animated light particles
+    (S.opticalBridges || []).forEach((br) => {
+      const { a, b } = br;
+      ctx.save();
+      ctx.strokeStyle = "rgba(126, 255, 178, 0.85)";
+      ctx.lineWidth = 4;
+      ctx.shadowColor = "#7effb2";
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.moveTo(a.position.x, a.position.y);
+      ctx.lineTo(b.position.x, b.position.y);
+      ctx.stroke();
+
+      // Animated light particles traveling along the bridge
+      for (let p = 0; p < 3; p++) {
+        const prog = ((t * 0.65 + p / 3) % 1);
+        const px = a.position.x + (b.position.x - a.position.x) * prog;
+        const py = a.position.y + (b.position.y - a.position.y) * prog;
+        ctx.beginPath();
+        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+
+    // Rejection indicators for identical-polarity adjacent blocks
+    (S.polarityRejections || []).forEach(({ a, b }) => {
+      ctx.save();
+      ctx.strokeStyle = cfg.COLORS.DANGER;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(a.position.x, a.position.y);
+      ctx.lineTo(b.position.x, b.position.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const mx = (a.position.x + b.position.x) / 2;
+      const my = (a.position.y + b.position.y) / 2;
+      ctx.fillStyle = cfg.COLORS.DANGER;
+      ctx.font = "bold 14px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Ã—", mx, my);
+      ctx.restore();
+    });
+
+    S.polarityBlocks.forEach((block, idx) => {
+      const { x, y } = block.position;
+      const color = this.getPolarityColor(block.polarity);
+      const isSelected = S.selectedType === "polarity" && S.selectedIndex === idx;
+      const isInvalid = (block.invalidTimer || 0) > 0;
+
+      ctx.save();
+      ctx.shadowColor = isInvalid || block.connectionState === "surge" ? cfg.COLORS.DANGER : color;
+      ctx.shadowBlur = block.powered || isInvalid ? 16 : 8;
+
+      if (isSelected || isInvalid) {
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.strokeStyle = isInvalid ? cfg.COLORS.DANGER : "#ffffff";
+        ctx.lineWidth = 2;
+        if (isInvalid) ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.beginPath();
+      ctx.arc(x, y, 16, 0, Math.PI * 2);
+      ctx.fillStyle = block.powered ? color : "#101c28";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = block.connectionState === "surge" ? cfg.COLORS.DANGER : color;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = block.powered ? "#081018" : color;
+      ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(
+        block.polarity === FP.Config.POLARITY.POSITIVE ? "+" : "âˆ’",
+        x,
+        y + 1
+      );
+    });
+  },
+
+  drawPortals(ctx, cfg, S) {
+    const t = S.elapsedTime || 0;
+
+    S.portals.forEach((portal) => {
+      const a = this.notchToAngle(portal.notch);
+      const r = cfg.OUTER_CHAMBER_RADIUS + 26;
+      const x = cfg.CENTER_X + Math.cos(a) * r;
+      const y = cfg.CENTER_Y + Math.sin(a) * r;
+
+      ctx.save();
+      if (!portal.active) {
+        // Inactive portal: dim circular outline
+        ctx.beginPath();
+        ctx.arc(x, y, 18, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(120, 150, 180, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(x, y, 11, 0, Math.PI * 2);
+        ctx.setLineDash([3, 4]);
+        ctx.strokeStyle = "rgba(120, 150, 180, 0.25)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        // Activated portal: celestial lighting, glowing rings & swirling particles
+        const glowGrad = ctx.createRadialGradient(x, y, 2, x, y, 30);
+        glowGrad.addColorStop(0, "rgba(255, 255, 255, 0.9)");
+        glowGrad.addColorStop(0.45, "rgba(126, 255, 178, 0.45)");
+        glowGrad.addColorStop(1, "rgba(126, 255, 178, 0)");
+        ctx.fillStyle = glowGrad;
+        ctx.beginPath();
+        ctx.arc(x, y, 30, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowColor = cfg.COLORS.PORTAL_ACTIVE;
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(x, y, 18, 0, Math.PI * 2);
+        ctx.strokeStyle = cfg.COLORS.PORTAL_ACTIVE;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Swirling celestial particles
+        for (let i = 0; i < 4; i++) {
+          const pAngle = t * 3 + (i * Math.PI) / 2;
+          const px = x + Math.cos(pAngle) * 13;
+          const py = y + Math.sin(pAngle) * 13;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    });
+  },
+
+  drawHazards(ctx, cfg, S) {
+    S.hazards.forEach((h) => {
+      if (h.type === "mist") {
+        const r = cfg.RING_RADII[h.ringIndex];
+        const a = this.notchToAngle(h.notch);
+        const x = cfg.CENTER_X + Math.cos(a) * r;
+        const y = cfg.CENTER_Y + Math.sin(a) * r;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 18, 0, Math.PI * 2);
+        ctx.fillStyle = cfg.COLORS.MIST;
+        ctx.fill();
+      }
+    });
+  },
+
+  drawSeaFogBand(ctx, cfg, S) {
+    // Critical fog warning indicator
+    if (S.timerActive && S.fogIntensity >= cfg.FOG_CRITICAL_THRESHOLD) {
+      ctx.save();
+      const pulse = 0.55 + 0.45 * Math.sin((S.elapsedTime || 0) * 6);
+      ctx.fillStyle = `rgba(255, 92, 92, ${pulse.toFixed(2)})`;
+      ctx.font = "bold 14px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("âš  CRITICAL FOG INTENSITY", cfg.CENTER_X, 34);
+      ctx.restore();
+    }
+
+    const fog = S.fogBand;
+    if (!fog || !fog.enabled || !fog.active) return;
+
+    const t = S.elapsedTime || 0;
+    const halfW = fog.width * 0.5;
+    const left = fog.x - halfW;
+
+    ctx.save();
+    const grad = ctx.createLinearGradient(left, 0, left + fog.width, 0);
+    grad.addColorStop(0, "rgba(150, 200, 225, 0)");
+    grad.addColorStop(0.35, "rgba(170, 215, 235, 0.22)");
+    grad.addColorStop(0.5, "rgba(200, 235, 250, 0.30)");
+    grad.addColorStop(0.65, "rgba(170, 215, 235, 0.22)");
+    grad.addColorStop(1, "rgba(150, 200, 225, 0)");
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(left, 0);
+    for (let y = 0; y <= cfg.CANVAS_HEIGHT; y += 28) {
+      const wave = Math.sin(y * 0.03 + t * 3.2) * 14;
+      ctx.lineTo(left + fog.width + wave, y);
+    }
+    for (let y = cfg.CANVAS_HEIGHT; y >= 0; y -= 28) {
+      const wave = Math.cos(y * 0.03 - t * 2.6) * 14;
+      ctx.lineTo(left + wave, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  },
+
+  drawBeaconCore(ctx, cfg) {
+    const grad = ctx.createRadialGradient(
+      cfg.CENTER_X,
+      cfg.CENTER_Y,
+      4,
+      cfg.CENTER_X,
+      cfg.CENTER_Y,
+      cfg.BEACON_RADIUS
+    );
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(0.5, cfg.COLORS.AMBER);
+    grad.addColorStop(1, "rgba(255, 184, 77, 0)");
+
+    ctx.beginPath();
+    ctx.arc(cfg.CENTER_X, cfg.CENTER_Y, cfg.BEACON_RADIUS, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+};
+
+
+/**
+ * Mouse, wheel, and keyboard input handling for Fresnel Planisphere.
+ */
+window.FP = window.FP || {};
+
+FP.Input = {
+  isDragging: false,
+  draggingBlockIndex: -1,
+  dragStartAngle: 0,
+
+  init(canvas) {
+    canvas.addEventListener("mousedown", (e) => this.onMouseDown(e, canvas));
+    window.addEventListener("mousemove", (e) => this.onMouseMove(e, canvas));
+    window.addEventListener("mouseup", () => {
+      this.isDragging = false;
+      this.draggingBlockIndex = -1;
+    });
+
+    canvas.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 1 : -1;
+        FP.Mechanics.rotateRing(FP.State.selectedRing, delta);
+      },
+      { passive: false }
+    );
+
+    window.addEventListener("keydown", (e) => this.onKeyDown(e));
+  },
+
+  getCanvasCoords(e, canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = FP.Config.CANVAS_WIDTH / rect.width;
+    const scaleY = FP.Config.CANVAS_HEIGHT / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  },
+
+  onMouseDown(e, canvas) {
+    if (FP.State.status !== "playing") return;
+    const pos = this.getCanvasCoords(e, canvas);
+    const S = FP.State;
+
+    // 1. Check if player clicked a prism node
+    const pIdx = S.prismNodes.findIndex(
+      (n) => Math.hypot(pos.x - n.position.x, pos.y - n.position.y) <= n.size + 6
+    );
+    if (pIdx !== -1) {
+      S.selectedType = "prism";
+      S.selectedIndex = pIdx;
+      S.prismNodes[pIdx].rotate(Math.PI / 2);
+      FP.Mechanics.evaluate();
+      return;
+    }
+
+    // 2. Check if player clicked a polarity block on the outer chamber
+    const bIdx = S.polarityBlocks.findIndex(
+      (b) => Math.hypot(pos.x - b.position.x, pos.y - b.position.y) <= (b.radius || 20)
+    );
+    if (bIdx !== -1) {
+      S.selectedType = "polarity";
+      S.selectedIndex = bIdx;
+      this.draggingBlockIndex = bIdx;
+      return;
+    }
+
+    // 3. Otherwise select closest ring within threshold
+    const dx = pos.x - FP.Config.CENTER_X;
+    const dy = pos.y - FP.Config.CENTER_Y;
+    const dist = Math.hypot(dx, dy);
+
+    let bestRing = -1;
+    let bestDiff = Infinity;
+    S.rings.forEach((_, idx) => {
+      const diff = Math.abs(dist - FP.Config.RING_RADII[idx]);
+      if (diff < FP.Config.RING_THICKNESS * 0.7 && diff < bestDiff) {
+        bestDiff = diff;
+        bestRing = idx;
+      }
+    });
+
+    if (bestRing !== -1) {
+      S.selectedType = "ring";
+      S.selectedIndex = bestRing;
+      S.selectedRing = bestRing;
+      this.isDragging = true;
+      this.dragStartAngle = Math.atan2(dy, dx);
+    }
+  },
+
+  onMouseMove(e, canvas) {
+    if (this.draggingBlockIndex !== -1) {
+      const pos = this.getCanvasCoords(e, canvas);
+      const angle = Math.atan2(
+        pos.y - FP.Config.CENTER_Y,
+        pos.x - FP.Config.CENTER_X
+      );
+      const rawNotch =
+        ((angle + Math.PI / 2) / (Math.PI * 2)) * FP.Config.NOTCH_COUNT;
+      const snappedNotch = FP.Mechanics.normalizeNotch(Math.round(rawNotch));
+      const block = FP.State.polarityBlocks[this.draggingBlockIndex];
+      if (block && snappedNotch !== block.notch) {
+        FP.Mechanics.movePolarityBlock(
+          this.draggingBlockIndex,
+          snappedNotch - block.notch
+        );
+      }
+      return;
+    }
+    if (!this.isDragging) return;
+    const pos = this.getCanvasCoords(e, canvas);
+    const dx = pos.x - FP.Config.CENTER_X;
+    const dy = pos.y - FP.Config.CENTER_Y;
+    const angle = Math.atan2(dy, dx);
+
+    const stepAngle = (FP.Config.SNAP_DEGREES * Math.PI) / 180;
+    let diff = angle - this.dragStartAngle;
+    if (diff > Math.PI) diff -= Math.PI * 2;
+    if (diff < -Math.PI) diff += Math.PI * 2;
+
+    if (Math.abs(diff) >= stepAngle * 0.85) {
+      const dir = diff > 0 ? 1 : -1;
+      FP.Mechanics.rotateRing(FP.State.selectedRing, dir);
+      this.dragStartAngle = angle;
+    }
+  },
+
+  cycleSelection() {
+    const S = FP.State;
+    const items = [];
+    S.rings.forEach((_, i) => items.push({ type: "ring", index: i }));
+    S.prismNodes.forEach((_, i) => items.push({ type: "prism", index: i }));
+    S.polarityBlocks.forEach((_, i) => items.push({ type: "polarity", index: i }));
+    if (items.length === 0) return;
+
+    const cur = items.findIndex(
+      (it) => it.type === S.selectedType && it.index === S.selectedIndex
+    );
+    const next = items[(cur + 1) % items.length];
+    S.selectedType = next.type;
+    S.selectedIndex = next.index;
+    if (next.type === "ring") S.selectedRing = next.index;
+  },
+
+  actOnSelection(dir) {
+    const S = FP.State;
+    if (S.selectedType === "ring") {
+      FP.Mechanics.rotateRing(S.selectedIndex, dir);
+    } else if (S.selectedType === "prism" && S.prismNodes[S.selectedIndex]) {
+      S.prismNodes[S.selectedIndex].rotate((dir * Math.PI) / 2);
+      FP.Mechanics.evaluate();
+    } else if (S.selectedType === "polarity" && S.polarityBlocks[S.selectedIndex]) {
+      FP.Mechanics.movePolarityBlock(S.selectedIndex, dir);
+    }
+  },
+
+  onKeyDown(e) {
+    const S = FP.State;
+    const key = e.key.toLowerCase();
+
+    if (key === "r") {
+      FP.Levels.load(S.levelIndex);
+      return;
+    }
+    if (S.status !== "playing" || this.isDragging) return;
+
+    if (e.key === "Tab") {
+      e.preventDefault();
+      this.cycleSelection();
+    } else if (key === "q" || key === "a" || e.key === "ArrowLeft") {
+      this.actOnSelection(-1);
+    } else if (key === "e" || key === "d" || e.key === "ArrowRight") {
+      this.actOnSelection(1);
+    } else if (key === "w" || e.key === "ArrowUp") {
+      S.selectedType = "ring";
+      S.selectedRing = Math.min(S.rings.length - 1, S.selectedRing + 1);
+      S.selectedIndex = S.selectedRing;
+    } else if (key === "s" || e.key === "ArrowDown") {
+      S.selectedType = "ring";
+      S.selectedRing = Math.max(0, S.selectedRing - 1);
+      S.selectedIndex = S.selectedRing;
+    } else if (key === "z") {
+      FP.Mechanics.undo();
+    } else if (key === "x" || e.key === "Backspace") {
+      if (S.selectedType === "polarity") {
+        FP.Mechanics.disconnectPolarityBlock(S.selectedIndex);
+      }
+    } else if (key === "c") {
+      S.showConstellationOverlay = !S.showConstellationOverlay;
+    }
+  }
+};
+
+
+/**
+ * Entry point, main game loop, and HUD synchronization.
+ */
+window.FP = window.FP || {};
+
+(function () {
+  let lastTime = 0;
+
+  function updateHUD() {
+    const S = FP.State;
+    const level = FP.Levels.current();
+
+    document.getElementById("hud-level").textContent = level.name;
+
+    const alignedPrisms = S.prismNodes.filter((n) => n.alignmentStatus === "aligned").length;
+    document.getElementById("hud-prisms").textContent =
+      `${alignedPrisms} / ${S.prismNodes.length}`;
+
+    document.getElementById("hud-constellations").textContent =
+      `${S.completedConstellations} / ${S.totalConstellations}`;
+
+    const reqBridges = S.portals[0]?.requiredPolarityPairs || 0;
+    const stableBridges = S.opticalBridges.filter((b) => b.stable).length;
+    document.getElementById("hud-bridges").textContent =
+      `${stableBridges} / ${reqBridges}`;
+
+    const activePortals = S.portals.filter((p) => p.active).length;
+    document.getElementById("hud-portals").textContent =
+      `${activePortals} / ${S.portals.length}`;
+
+    const timerEl = document.getElementById("hud-timer");
+    const fogEl = document.getElementById("hud-fog");
+    if (S.timerActive) {
+      const secs = Math.ceil(S.fogTimer);
+      const m = Math.floor(secs / 60);
+      const s = String(secs % 60).padStart(2, "0");
+      timerEl.textContent = `${m}:${s}`;
+      const isCrit = S.fogIntensity >= FP.Config.FOG_CRITICAL_THRESHOLD;
+      timerEl.style.color = isCrit ? "#ff5c5c" : "";
+      fogEl.textContent = `${Math.round(S.fogIntensity * 100)}%`;
+      fogEl.style.color = isCrit ? "#ff5c5c" : "";
+    } else {
+      timerEl.textContent = "--";
+      timerEl.style.color = "";
+      fogEl.textContent = "--";
+      fogEl.style.color = "";
+    }
+
+    // Contextual hint, selected object indicator & invalid polarity warning
+    const ctxEl = document.getElementById("hud-context");
+    if (S.polarityRejections.length > 0) {
+      ctxEl.textContent = "âš  Invalid Polarity Connection! Identical blocks cannot pair.";
+      ctxEl.style.color = "#ff5c5c";
+    } else if (S.selectedType === "ring" && S.rings[S.selectedIndex]) {
+      const r = S.rings[S.selectedIndex];
+      ctxEl.textContent = `Selected: Ring ${S.selectedIndex + 1} (${Math.round(r.rotationDeg)}Â°) â€¢ ${r.isAligned ? "ALIGNED" : "Rotate Q/E or Drag"}`;
+      ctxEl.style.color = r.isAligned ? "#7effb2" : "";
+    } else if (S.selectedType === "prism" && S.prismNodes[S.selectedIndex]) {
+      const p = S.prismNodes[S.selectedIndex];
+      ctxEl.textContent = `Selected: Prism ${p.id.toUpperCase()} â€¢ ${p.alignmentStatus === "aligned" ? "ALIGNED" : "Click or Q/E to align"}`;
+      ctxEl.style.color = p.alignmentStatus === "aligned" ? "#7effb2" : "";
+    } else if (S.selectedType === "polarity" && S.polarityBlocks[S.selectedIndex]) {
+      const b = S.polarityBlocks[S.selectedIndex];
+      ctxEl.textContent = `Selected: ${b.polarity === "positive" ? "+" : "âˆ’"} Block â€¢ ${b.locked ? "LOCKED IN BRIDGE (Press X to disconnect)" : "Drag or Q/E to move"}`;
+      ctxEl.style.color = "";
+    }
+
+    const banner = document.getElementById("status-banner");
+    const nextBtn = document.getElementById("btn-next");
+
+    if (S.status === "won") {
+      const hasNext = S.levelIndex < FP.Levels.data.length - 1;
+      banner.textContent = hasNext
+        ? "Sky Portal Stabilized! Advancing to next chamber..."
+        : "All Chambers Restored! Lighthouse Beacon Active.";
+      banner.classList.remove("hidden");
+      if (hasNext) {
+        nextBtn.classList.remove("hidden");
+      }
+    } else if (S.status === "lost") {
+      banner.textContent = "Beacon Overloaded! Press R to Reset.";
+      banner.classList.remove("hidden");
+      nextBtn.classList.add("hidden");
+    } else {
+      banner.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+    }
+  }
+
+  function update(dt) {
+    FP.Mechanics.update(dt);
+    updateHUD();
+  }
+
+  function render() {
+    FP.Renderer.render();
+  }
+
+  function loop(timestamp) {
+    const dt = lastTime ? Math.min(0.1, (timestamp - lastTime) / 1000) : 0;
+    lastTime = timestamp;
+
+    update(dt);
+    render();
+
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const canvas = document.getElementById("game-canvas");
+    const mainMenu = document.getElementById("main-menu");
+    const instScreen = document.getElementById("instructions-screen");
+
+    FP.Renderer.init(canvas);
+    FP.Input.init(canvas);
+    FP.Levels.load(0);
+
+    function startGame() {
+      FP.State.screenState = "playing";
+      mainMenu.classList.add("hidden");
+      instScreen.classList.add("hidden");
+      FP.Levels.load(0);
+    }
+
+    document.getElementById("btn-play").addEventListener("click", startGame);
+    document.getElementById("btn-start-from-inst").addEventListener("click", startGame);
+    document.getElementById("btn-instructions").addEventListener("click", () => {
+      mainMenu.classList.add("hidden");
+      instScreen.classList.remove("hidden");
+    });
+    document.getElementById("btn-back-menu").addEventListener("click", () => {
+      instScreen.classList.add("hidden");
+      mainMenu.classList.remove("hidden");
+    });
+    document.getElementById("btn-menu").addEventListener("click", () => {
+      FP.State.screenState = "menu";
+      instScreen.classList.add("hidden");
+      mainMenu.classList.remove("hidden");
+    });
+
+    document.getElementById("btn-mute").addEventListener("click", (e) => {
+      const muted = FP.Audio.toggleMute();
+      e.target.textContent = muted ? "Unmute" : "Mute";
+    });
+    document.getElementById("btn-undo").addEventListener("click", () => {
+      FP.Mechanics.undo();
+    });
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      FP.Levels.load(FP.State.levelIndex);
+    });
+    document.getElementById("btn-next").addEventListener("click", () => {
+      FP.Levels.load(FP.State.levelIndex + 1);
+    });
+
+    requestAnimationFrame(loop);
+  });
+})();
+
+  </script>
+</body>
+</html>
+
