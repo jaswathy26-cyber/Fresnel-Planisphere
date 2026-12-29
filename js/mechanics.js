@@ -93,6 +93,12 @@ FP.Mechanics = {
     });
     S.polarityBlocks.forEach((b) => {
       b.powered = false;
+      b.connectionState = "disconnected";
+      const a = (b.notch / N) * Math.PI * 2 - Math.PI / 2;
+      b.position = {
+        x: FP.Config.CENTER_X + Math.cos(a) * FP.Config.OUTER_CHAMBER_RADIUS,
+        y: FP.Config.CENTER_Y + Math.sin(a) * FP.Config.OUTER_CHAMBER_RADIUS
+      };
     });
 
     // Propagate radial beams from the central beacon across all 12 notches
@@ -169,8 +175,10 @@ FP.Mechanics = {
               polarity === FP.Config.POLARITY.NEUTRAL
             ) {
               block.powered = true;
+              block.connectionState = "connected";
             } else {
               // Mismatched polarity triggers a surge
+              block.connectionState = "surge";
               S.surges = Math.min(FP.Config.MAX_SURGES, S.surges + 1);
             }
           }

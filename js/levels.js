@@ -141,10 +141,22 @@ FP.Levels = {
     S.completedConstellations = 0;
     S.totalConstellations = S.constellations.length;
 
-    S.polarityBlocks = template.polarityBlocks.map((b) => ({
-      ...b,
-      powered: false
-    }));
+    S.polarityBlocks = template.polarityBlocks.map((b, idx) => {
+      const a = (b.notch / FP.Config.NOTCH_COUNT) * Math.PI * 2 - Math.PI / 2;
+      const r = FP.Config.OUTER_CHAMBER_RADIUS;
+      return {
+        id: b.id || `${b.polarity}-${idx + 1}`,
+        notch: b.notch,
+        polarity: b.polarity,
+        radius: 20,
+        position: {
+          x: FP.Config.CENTER_X + Math.cos(a) * r,
+          y: FP.Config.CENTER_Y + Math.sin(a) * r
+        },
+        powered: false,
+        connectionState: "disconnected" // "disconnected" | "connected" | "surge"
+      };
+    });
 
     S.portals = template.portals.map((p) => ({
       ...p,

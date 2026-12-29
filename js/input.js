@@ -55,12 +55,9 @@ FP.Input = {
     }
 
     // 2. Check if player clicked a polarity block on the outer chamber
-    const bIdx = S.polarityBlocks.findIndex((b) => {
-      const a = (b.notch / FP.Config.NOTCH_COUNT) * Math.PI * 2 - Math.PI / 2;
-      const bx = FP.Config.CENTER_X + Math.cos(a) * FP.Config.OUTER_CHAMBER_RADIUS;
-      const by = FP.Config.CENTER_Y + Math.sin(a) * FP.Config.OUTER_CHAMBER_RADIUS;
-      return Math.hypot(pos.x - bx, pos.y - by) <= 20;
-    });
+    const bIdx = S.polarityBlocks.findIndex(
+      (b) => Math.hypot(pos.x - b.position.x, pos.y - b.position.y) <= (b.radius || 20)
+    );
     if (bIdx !== -1) {
       S.selectedType = "polarity";
       S.selectedIndex = bIdx;

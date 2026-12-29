@@ -475,16 +475,17 @@ FP.Renderer = {
 
   drawPolarityBlocks(ctx, cfg, S) {
     S.polarityBlocks.forEach((block, idx) => {
-      const a = this.notchToAngle(block.notch);
-      const r = cfg.OUTER_CHAMBER_RADIUS;
-      const x = cfg.CENTER_X + Math.cos(a) * r;
-      const y = cfg.CENTER_Y + Math.sin(a) * r;
+      const { x, y } = block.position;
       const color = this.getPolarityColor(block.polarity);
       const isSelected = S.selectedType === "polarity" && S.selectedIndex === idx;
 
+      ctx.save();
+      ctx.shadowColor = block.connectionState === "surge" ? cfg.COLORS.DANGER : color;
+      ctx.shadowBlur = block.powered ? 16 : 8;
+
       if (isSelected) {
         ctx.beginPath();
-        ctx.arc(x, y, 21, 0, Math.PI * 2);
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 2;
         ctx.stroke();
@@ -495,8 +496,9 @@ FP.Renderer = {
       ctx.fillStyle = block.powered ? color : "#101c28";
       ctx.fill();
       ctx.lineWidth = 3;
-      ctx.strokeStyle = color;
+      ctx.strokeStyle = block.connectionState === "surge" ? cfg.COLORS.DANGER : color;
       ctx.stroke();
+      ctx.restore();
 
       ctx.fillStyle = block.powered ? "#081018" : color;
       ctx.font = "bold 16px sans-serif";
