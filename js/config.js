@@ -11,6 +11,8 @@ FP.Config = {
 
   // Planisphere geometry
   NOTCH_COUNT: 12, // 30 degrees per notch
+  SNAP_DEGREES: 15, // 15-degree rotational snapping
+  ROTATION_LERP_SPEED: 14, // Smooth animation speed
   BEACON_RADIUS: 34,
   RING_RADII: [85, 140, 195, 250],
   RING_THICKNESS: 34,

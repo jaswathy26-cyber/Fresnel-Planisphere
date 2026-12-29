@@ -117,11 +117,16 @@ FP.Levels = {
     S.status = "playing";
     S.undoStack = [];
 
-    S.rings = template.rings.map((r) => ({
-      rotation: r.rotation,
-      linkedTo: r.linkedTo ? { ...r.linkedTo } : null,
-      apertures: r.apertures.map((a) => ({ ...a }))
-    }));
+    S.rings = template.rings.map((r) => {
+      const deg = (r.rotation * (360 / FP.Config.NOTCH_COUNT)) % 360;
+      return {
+        rotation: r.rotation,
+        rotationDeg: deg,
+        visualAngleDeg: deg,
+        linkedTo: r.linkedTo ? { ...r.linkedTo } : null,
+        apertures: r.apertures.map((a) => ({ ...a }))
+      };
+    });
 
     S.constellations = template.constellations.map((c) => ({
       id: c.id,

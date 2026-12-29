@@ -79,7 +79,7 @@ FP.Input = {
     const dy = pos.y - FP.Config.CENTER_Y;
     const angle = Math.atan2(dy, dx);
 
-    const stepAngle = (Math.PI * 2) / FP.Config.NOTCH_COUNT;
+    const stepAngle = (FP.Config.SNAP_DEGREES * Math.PI) / 180;
     let diff = angle - this.dragStartAngle;
     if (diff > Math.PI) diff -= Math.PI * 2;
     if (diff < -Math.PI) diff += Math.PI * 2;
@@ -95,9 +95,9 @@ FP.Input = {
     const S = FP.State;
     const key = e.key.toLowerCase();
 
-    if (key === "a" || e.key === "ArrowLeft") {
+    if (key === "q" || key === "a" || e.key === "ArrowLeft") {
       FP.Mechanics.rotateRing(S.selectedRing, -1);
-    } else if (key === "d" || e.key === "ArrowRight") {
+    } else if (key === "e" || key === "d" || e.key === "ArrowRight") {
       FP.Mechanics.rotateRing(S.selectedRing, 1);
     } else if (key === "w" || e.key === "ArrowUp") {
       S.selectedRing = Math.min(S.rings.length - 1, S.selectedRing + 1);

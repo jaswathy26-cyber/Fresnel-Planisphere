@@ -10,23 +10,41 @@ FP.Mechanics = {
     return ((notch % n) + n) % n;
   },
 
-  rotateRing(ringIndex, delta) {
+  normalizeDeg(deg) {
+    return ((deg % 360) + 360) % 360;
+  },
+
+  snapDeg(deg) {
+    const snap = FP.Config.SNAP_DEGREES;
+    return this.normalizeDeg(Math.round(deg / snap) * snap);
+  },
+
+  rotateRing(ringIndex, deltaSteps) {
+    this.rotateRingDeg(ringIndex, deltaSteps * FP.Config.SNAP_DEGREES);
+  },
+
+  rotateRingDeg(ringIndex, deltaDeg) {
     const S = FP.State;
     if (S.status !== "playing") return;
     if (ringIndex < 0 || ringIndex >= S.rings.length) return;
 
     // Save undo snapshot
-    S.undoStack.push(S.rings.map((r) => r.rotation));
+    S.undoStack.push(S.rings.map((r) => r.rotationDeg));
+
+    const applyDelta = (ring, dDeg) => {
+      ring.rotationDeg = this.snapDeg(ring.rotationDeg + dDeg);
+      ring.rotation = this.normalizeNotch(
+        Math.round(ring.rotationDeg / (360 / FP.Config.NOTCH_COUNT))
+      );
+    };
 
     const ring = S.rings[ringIndex];
-    ring.rotation = this.normalizeNotch(ring.rotation + delta);
+    applyDelta(ring, deltaDeg);
 
     if (ring.linkedTo) {
       const target = S.rings[ring.linkedTo.ringIndex];
       if (target) {
-        target.rotation = this.normalizeNotch(
-          target.rotation + delta * ring.linkedTo.ratio
-        );
+        applyDelta(target, deltaDeg * ring.linkedTo.ratio);
       }
     }
 
@@ -39,8 +57,13 @@ FP.Mechanics = {
     if (S.status !== "playing" || S.undoStack.length === 0) return;
 
     const prev = S.undoStack.pop();
-    prev.forEach((rot, idx) => {
-      if (S.rings[idx]) S.rings[idx].rotation = rot;
+    prev.forEach((deg, idx) => {
+      if (S.rings[idx]) {
+        S.rings[idx].rotationDeg = deg;
+        S.rings[idx].rotation = this.normalizeNotch(
+          Math.round(deg / (360 / FP.Config.NOTCH_COUNT))
+        );
+      }
     });
     S.moves = Math.max(0, S.moves - 1);
     this.evaluate();
@@ -181,6 +204,22 @@ FP.Mechanics = {
   update(dt) {
     const S = FP.State;
     S.elapsedTime += dt;
+
+    // Smooth rotational animation with shortest-path 0/360 wrapping
+    const speed = FP.Config.ROTATION_LERP_SPEED;
+    S.rings.forEach((ring) => {
+      let diff = ring.rotationDeg - ring.visualAngleDeg;
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      if (Math.abs(diff) < 0.1) {
+        ring.visualAngleDeg = ring.rotationDeg;
+      } else {
+        ring.visualAngleDeg = this.normalizeDeg(
+          ring.visualAngleDeg + diff * Math.min(1, dt * speed)
+        );
+      }
+    });
+
     if (S.status !== "playing") return;
 
     const allPortalsActive =

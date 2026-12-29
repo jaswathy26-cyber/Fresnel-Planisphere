@@ -249,7 +249,8 @@ FP.Renderer = {
     S.rings.forEach((ring, rIdx) => {
       const radius = cfg.RING_RADII[rIdx];
       const isSelected = rIdx === S.selectedRing;
-      const rotAngle = (ring.rotation / cfg.NOTCH_COUNT) * Math.PI * 2;
+      const deg = ring.visualAngleDeg !== undefined ? ring.visualAngleDeg : (ring.rotation / cfg.NOTCH_COUNT) * 360;
+      const rotAngle = (deg * Math.PI) / 180;
 
       ctx.save();
       ctx.translate(cfg.CENTER_X, cfg.CENTER_Y);
@@ -326,6 +327,27 @@ FP.Renderer = {
 
       ctx.restore();
     });
+
+    // Real-time angle indicator for the selected ring
+    const sel = S.rings[S.selectedRing];
+    if (sel) {
+      const angleText = `${Math.round(sel.rotationDeg ?? 0)}°`;
+      ctx.save();
+      ctx.fillStyle = "rgba(8, 16, 24, 0.85)";
+      ctx.strokeStyle = cfg.COLORS.BRASS;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(cfg.CENTER_X - 30, cfg.CENTER_Y + cfg.OUTER_CHAMBER_RADIUS + 14, 60, 24, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = cfg.COLORS.BRASS_HIGHLIGHT;
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(angleText, cfg.CENTER_X, cfg.CENTER_Y + cfg.OUTER_CHAMBER_RADIUS + 26);
+      ctx.restore();
+    }
   },
 
   drawPrismNodes(ctx, cfg, S) {
@@ -355,6 +377,27 @@ FP.Renderer = {
 
       ctx.restore();
     });
+
+    // Real-time angle indicator for the selected ring
+    const sel = S.rings[S.selectedRing];
+    if (sel) {
+      const angleText = `${Math.round(sel.rotationDeg ?? 0)}°`;
+      ctx.save();
+      ctx.fillStyle = "rgba(8, 16, 24, 0.85)";
+      ctx.strokeStyle = cfg.COLORS.BRASS;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(cfg.CENTER_X - 30, cfg.CENTER_Y + cfg.OUTER_CHAMBER_RADIUS + 14, 60, 24, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = cfg.COLORS.BRASS_HIGHLIGHT;
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(angleText, cfg.CENTER_X, cfg.CENTER_Y + cfg.OUTER_CHAMBER_RADIUS + 26);
+      ctx.restore();
+    }
   },
 
   drawConstellations(ctx, cfg, S) {
