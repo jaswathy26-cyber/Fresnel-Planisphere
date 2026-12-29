@@ -5,9 +5,25 @@ window.FP = window.FP || {};
 
 FP.Renderer = {
   ctx: null,
+  canvas: null,
+  dpr: 1,
 
   init(canvas) {
+    this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
+    this.resize();
+    window.addEventListener("resize", () => this.resize());
+  },
+
+  resize() {
+    if (!this.canvas || !this.ctx) return;
+    const cfg = FP.Config;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // Maintain logical 900x700 coordinate system with crisp HiDPI backing store
+    this.canvas.width = cfg.CANVAS_WIDTH * this.dpr;
+    this.canvas.height = cfg.CANVAS_HEIGHT * this.dpr;
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   },
 
   notchToAngle(notch) {
@@ -45,13 +61,19 @@ FP.Renderer = {
       20,
       cfg.CENTER_X,
       cfg.CENTER_Y,
-      cfg.OUTER_CHAMBER_RADIUS + 60
+      cfg.OUTER_CHAMBER_RADIUS + 140
     );
     grad.addColorStop(0, cfg.COLORS.BG_INNER);
+    grad.addColorStop(0.65, "#08121c");
     grad.addColorStop(1, cfg.COLORS.BG_OUTER);
 
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, cfg.CANVAS_WIDTH, cfg.CANVAS_HEIGHT);
+
+    // Screen boundary / lighthouse chamber frame
+    ctx.strokeStyle = "rgba(201, 158, 82, 0.18)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(12, 12, cfg.CANVAS_WIDTH - 24, cfg.CANVAS_HEIGHT - 24);
 
     // Outer chamber brass rim
     ctx.beginPath();

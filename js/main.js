@@ -38,13 +38,21 @@ window.FP = window.FP || {};
     }
   }
 
+  function update(dt) {
+    FP.Mechanics.update(dt);
+    updateHUD();
+  }
+
+  function render() {
+    FP.Renderer.render();
+  }
+
   function loop(timestamp) {
-    const dt = Math.min(0.1, (timestamp - lastTime) / 1000 || 0);
+    const dt = lastTime ? Math.min(0.1, (timestamp - lastTime) / 1000) : 0;
     lastTime = timestamp;
 
-    FP.Mechanics.update(dt);
-    FP.Renderer.render();
-    updateHUD();
+    update(dt);
+    render();
 
     requestAnimationFrame(loop);
   }

@@ -29,8 +29,8 @@ FP.Input = {
 
   getCanvasCoords(e, canvas) {
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
+    const scaleX = FP.Config.CANVAS_WIDTH / rect.width;
+    const scaleY = FP.Config.CANVAS_HEIGHT / rect.height;
     return {
       x: (e.clientX - rect.left) * scaleX,
       y: (e.clientY - rect.top) * scaleY
