@@ -50,54 +50,78 @@ FP.Levels = {
     {
       id: 2,
       name: "2 — The Brass Works",
-      description: "Geared rings rotate together. Watch for opposite-polarity alignment.",
+      description: "Align all 4 star-wheels and prisms, form 3 stable polarity bridges, and reveal both constellations before sea-fog overwhelms the tower.",
       rings: [
         {
-          rotation: 1,
+          rotation: 2,
           linkedTo: { ringIndex: 1, ratio: -1 },
           apertures: [
             { notch: 0, filter: "positive" },
-            { notch: 4, filter: "negative" },
-            { notch: 8, filter: "neutral" }
+            { notch: 6, filter: "negative" }
           ]
         },
         {
-          rotation: 5,
+          rotation: 10,
           apertures: [
-            { notch: 2, filter: "neutral" },
-            { notch: 6, filter: "neutral" },
-            { notch: 10, filter: "neutral" }
+            { notch: 0, filter: "neutral" },
+            { notch: 6, filter: "neutral" }
           ]
         },
         {
-          rotation: 0,
+          rotation: 2,
           apertures: [
-            { notch: 2, filter: "positive" },
+            { notch: 0, filter: "neutral" },
+            { notch: 6, filter: "neutral" }
+          ]
+        },
+        {
+          rotation: 10,
+          apertures: [
+            { notch: 0, filter: "positive" },
             { notch: 6, filter: "negative" }
           ]
         }
+      ],
+      prismNodes: [
+        { id: "p1", ringIndex: 0, notch: 0, rotationAngle: Math.PI / 2, targetAngle: 0, polarity: "positive" },
+        { id: "p2", ringIndex: 1, notch: 0, rotationAngle: 0, targetAngle: 0, polarity: "positive" },
+        { id: "p3", ringIndex: 2, notch: 6, rotationAngle: Math.PI / 2, targetAngle: 0, polarity: "negative" },
+        { id: "p4", ringIndex: 3, notch: 6, rotationAngle: 0, targetAngle: 0, polarity: "negative" }
       ],
       constellations: [
         {
           id: "brass_triad",
           name: "Brass Triad",
           nodes: [
-            { ringIndex: 0, notch: 2 },
-            { ringIndex: 1, notch: 2 },
-            { ringIndex: 2, notch: 2 }
+            { ringIndex: 0, notch: 0 },
+            { ringIndex: 1, notch: 0 },
+            { ringIndex: 2, notch: 0 },
+            { ringIndex: 3, notch: 0 }
+          ]
+        },
+        {
+          id: "storm_arc",
+          name: "Storm Arc",
+          nodes: [
+            { ringIndex: 0, notch: 6 },
+            { ringIndex: 1, notch: 6 },
+            { ringIndex: 2, notch: 6 },
+            { ringIndex: 3, notch: 6 }
           ]
         }
       ],
       polarityBlocks: [
-        { notch: 2, polarity: "positive" },
-        { notch: 6, polarity: "negative" }
+        { id: "pos-1", notch: 0, polarity: "positive" },
+        { id: "neg-1", notch: 1, polarity: "negative" },
+        { id: "pos-2", notch: 4, polarity: "positive" },
+        { id: "neg-2", notch: 5, polarity: "negative" },
+        { id: "pos-3", notch: 8, polarity: "positive" },
+        { id: "neg-3", notch: 10, polarity: "negative" }
       ],
       portals: [
-        { notch: 9, requiredConstellations: 1, requiredPolarityPairs: 1 }
+        { notch: 3, requiredConstellations: 2, requiredPolarityPairs: 3 }
       ],
-      hazards: [
-        { type: "mist", ringIndex: 1, notch: 10 }
-      ]
+      hazards: []
     }
   ],
 
