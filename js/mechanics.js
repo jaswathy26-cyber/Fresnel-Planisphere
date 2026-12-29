@@ -63,6 +63,11 @@ FP.Mechanics = {
     const S = FP.State;
     const block = S.polarityBlocks[blockIndex];
     if (!block || S.status !== "playing") return false;
+    if (block.locked) {
+      // Locked in a stable bridge; must be deliberately disconnected first
+      block.invalidTimer = 0.25;
+      return false;
+    }
 
     const targetNotch = this.normalizeNotch(block.notch + deltaNotch);
     if (!this.canPlacePolarityBlock(blockIndex, targetNotch)) {
@@ -75,6 +80,18 @@ FP.Mechanics = {
     S.moves += 1;
     this.evaluate();
     return true;
+  },
+
+  disconnectPolarityBlock(blockIndex) {
+    const S = FP.State;
+    const block = S.polarityBlocks[blockIndex];
+    if (!block || !block.locked) return;
+    block.locked = false;
+    if (block.pairedWith) {
+      const partner = S.polarityBlocks.find((b) => b.id === block.pairedWith);
+      if (partner) partner.locked = false;
+    }
+    this.evaluate();
   },
 
   normalizeDeg(deg) {
@@ -254,11 +271,26 @@ FP.Mechanics = {
       }
     }
 
-    // Check constellation completion & gradual reveal
+    // Build stable optical bridges from compatible pairs
+    S.opticalBridges = S.polarityPairs.map((pair, idx) => {
+      pair.a.locked = true;
+      pair.b.locked = true;
+      return {
+        id: `bridge-${idx + 1}`,
+        a: pair.a,
+        b: pair.b,
+        stable: true,
+        stability: 1.0
+      };
+    });
+
+    // Check constellation completion & gradual reveal (integrates bridge stability)
     let completedConstellations = 0;
+    const hasStableBridge = S.opticalBridges.some((br) => br.stable);
     S.constellations.forEach((c) => {
       c.revealedCount = c.nodes.filter((n) => n.lit).length;
-      c.complete = c.revealedCount === c.nodes.length && c.nodes.length > 0;
+      const nodesLit = c.revealedCount === c.nodes.length && c.nodes.length > 0;
+      c.complete = nodesLit && (S.polarityPairs.length === 0 || hasStableBridge);
       if (c.complete) completedConstellations += 1;
     });
     S.completedConstellations = completedConstellations;

@@ -68,6 +68,7 @@ FP.State = {
   polarityBlocks: [],
   polarityPairs: [],
   polarityRejections: [],
+  opticalBridges: [],
   portals: [],
   hazards: []
 };

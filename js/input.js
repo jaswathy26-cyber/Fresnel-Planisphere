@@ -184,6 +184,10 @@ FP.Input = {
       S.selectedIndex = S.selectedRing;
     } else if (key === "z") {
       FP.Mechanics.undo();
+    } else if (key === "x" || e.key === "Backspace") {
+      if (S.selectedType === "polarity") {
+        FP.Mechanics.disconnectPolarityBlock(S.selectedIndex);
+      }
     } else if (key === "c") {
       S.showConstellationOverlay = !S.showConstellationOverlay;
     }

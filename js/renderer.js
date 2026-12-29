@@ -476,19 +476,29 @@ FP.Renderer = {
   drawPolarityBlocks(ctx, cfg, S) {
     const t = S.elapsedTime || 0;
 
-    // Attraction arcs for compatible adjacent (+ / -) pairs
-    (S.polarityPairs || []).forEach(({ a, b }) => {
+    // Stable optical bridges: glowing energy beams & animated light particles
+    (S.opticalBridges || []).forEach((br) => {
+      const { a, b } = br;
       ctx.save();
-      ctx.strokeStyle = "#7effb2";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(126, 255, 178, 0.85)";
+      ctx.lineWidth = 4;
       ctx.shadowColor = "#7effb2";
-      ctx.shadowBlur = 12;
-      ctx.setLineDash([8, 5]);
-      ctx.lineDashOffset = -t * 24;
+      ctx.shadowBlur = 16;
       ctx.beginPath();
       ctx.moveTo(a.position.x, a.position.y);
       ctx.lineTo(b.position.x, b.position.y);
       ctx.stroke();
+
+      // Animated light particles traveling along the bridge
+      for (let p = 0; p < 3; p++) {
+        const prog = ((t * 0.65 + p / 3) % 1);
+        const px = a.position.x + (b.position.x - a.position.x) * prog;
+        const py = a.position.y + (b.position.y - a.position.y) * prog;
+        ctx.beginPath();
+        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+      }
       ctx.restore();
     });
 
