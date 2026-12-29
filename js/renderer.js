@@ -55,13 +55,16 @@ FP.Renderer = {
   },
 
   drawBackground(ctx, cfg) {
+    const t = FP.State.elapsedTime || 0;
+
+    // Deep coastal night sky base
     const grad = ctx.createRadialGradient(
       cfg.CENTER_X,
       cfg.CENTER_Y,
       20,
       cfg.CENTER_X,
       cfg.CENTER_Y,
-      cfg.OUTER_CHAMBER_RADIUS + 140
+      cfg.OUTER_CHAMBER_RADIUS + 180
     );
     grad.addColorStop(0, cfg.COLORS.BG_INNER);
     grad.addColorStop(0.65, "#08121c");
@@ -70,8 +73,17 @@ FP.Renderer = {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, cfg.CANVAS_WIDTH, cfg.CANVAS_HEIGHT);
 
+    // 1. Star-filled night sky & sweeping outer lighthouse beam (visible in corners)
+    this.drawNightSkyAndWaves(ctx, cfg, t);
+
+    // 2. Arched observation windows & metallic platforms
+    this.drawLighthouseArchitecture(ctx, cfg, t);
+
+    // 3. Circular Fresnel lens stepped glass rings (subtle, behind puzzle)
+    this.drawFresnelLensBackdrop(ctx, cfg);
+
     // Screen boundary / lighthouse chamber frame
-    ctx.strokeStyle = "rgba(201, 158, 82, 0.18)";
+    ctx.strokeStyle = "rgba(201, 158, 82, 0.22)";
     ctx.lineWidth = 2;
     ctx.strokeRect(12, 12, cfg.CANVAS_WIDTH - 24, cfg.CANVAS_HEIGHT - 24);
 
@@ -94,6 +106,113 @@ FP.Renderer = {
       ctx.lineWidth = 1;
       ctx.stroke();
     }
+  },
+
+  drawNightSkyAndWaves(ctx, cfg, t) {
+    ctx.save();
+    // Twinkling stars
+    for (let i = 0; i < 42; i++) {
+      const sx = ((i * 197 + 43) % (cfg.CANVAS_WIDTH - 40)) + 20;
+      const sy = ((i * 131 + 29) % 360) + 20;
+      const dist = Math.hypot(sx - cfg.CENTER_X, sy - cfg.CENTER_Y);
+      if (dist < cfg.OUTER_CHAMBER_RADIUS + 20) continue;
+
+      const alpha = 0.25 + 0.35 * Math.sin(t * 1.6 + i);
+      ctx.fillStyle = `rgba(220, 238, 255, ${alpha.toFixed(2)})`;
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+
+    // Animated sweeping outer lighthouse beam
+    const sweepAngle = Math.sin(t * 0.35) * 0.55 - Math.PI / 2;
+    const beamGrad = ctx.createRadialGradient(
+      cfg.CENTER_X,
+      cfg.CENTER_Y,
+      cfg.OUTER_CHAMBER_RADIUS,
+      cfg.CENTER_X,
+      cfg.CENTER_Y,
+      cfg.CANVAS_WIDTH * 0.75
+    );
+    beamGrad.addColorStop(0, "rgba(255, 224, 150, 0.10)");
+    beamGrad.addColorStop(1, "rgba(255, 224, 150, 0)");
+
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(cfg.CENTER_X, cfg.CENTER_Y);
+    ctx.arc(cfg.CENTER_X, cfg.CENTER_Y, cfg.CANVAS_WIDTH * 0.75, sweepAngle - 0.14, sweepAngle + 0.14);
+    ctx.closePath();
+    ctx.fill();
+
+    // Distant ocean waves along the bottom horizon
+    for (let layer = 0; layer < 2; layer++) {
+      ctx.beginPath();
+      const baseY = cfg.CANVAS_HEIGHT - 42 + layer * 16;
+      ctx.moveTo(0, cfg.CANVAS_HEIGHT);
+      for (let x = 0; x <= cfg.CANVAS_WIDTH; x += 24) {
+        const y = baseY + Math.sin(x * 0.02 + t * (1.2 + layer * 0.5) + layer) * 5;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(cfg.CANVAS_WIDTH, cfg.CANVAS_HEIGHT);
+      ctx.closePath();
+      ctx.fillStyle = layer === 0 ? "rgba(18, 48, 72, 0.38)" : "rgba(10, 28, 44, 0.55)";
+      ctx.fill();
+    }
+    ctx.restore();
+  },
+
+  drawLighthouseArchitecture(ctx, cfg, t) {
+    ctx.save();
+    // Side observation window frames
+    const windows = [
+      { x: 36, y: 120, w: 72, h: 170 },
+      { x: cfg.CANVAS_WIDTH - 108, y: 120, w: 72, h: 170 }
+    ];
+    windows.forEach((win) => {
+      ctx.strokeStyle = "rgba(115, 90, 45, 0.35)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(win.x, win.y, win.w, win.h);
+      ctx.beginPath();
+      ctx.moveTo(win.x + win.w / 2, win.y);
+      ctx.lineTo(win.x + win.w / 2, win.y + win.h);
+      ctx.stroke();
+    });
+
+    // Metallic platforms & glowing optical instruments on lower flanks
+    const platforms = [
+      { x: 24, y: 555, w: 120, h: 14, instX: 70 },
+      { x: cfg.CANVAS_WIDTH - 144, y: 555, w: 120, h: 14, instX: cfg.CANVAS_WIDTH - 70 }
+    ];
+    platforms.forEach((p, idx) => {
+      ctx.fillStyle = "rgba(38, 48, 60, 0.75)";
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+      ctx.strokeStyle = "rgba(201, 158, 82, 0.3)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(p.x, p.y, p.w, p.h);
+
+      // Glowing optical instrument (brass gauge / prism stand)
+      const glow = 0.45 + 0.25 * Math.sin(t * 2.2 + idx);
+      ctx.beginPath();
+      ctx.arc(p.instX, p.y - 14, 9, 0, Math.PI * 2);
+      ctx.fillStyle = idx === 0
+        ? `rgba(255, 184, 77, ${glow.toFixed(2)})`
+        : `rgba(77, 232, 255, ${glow.toFixed(2)})`;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(201, 158, 82, 0.55)";
+      ctx.stroke();
+    });
+    ctx.restore();
+  },
+
+  drawFresnelLensBackdrop(ctx, cfg) {
+    ctx.save();
+    // Concentric stepped Fresnel glass rings
+    [60, 112, 168, 222, 278].forEach((r) => {
+      ctx.beginPath();
+      ctx.arc(cfg.CENTER_X, cfg.CENTER_Y, r, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(130, 190, 220, 0.08)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    });
+    ctx.restore();
   },
 
   drawBeams(ctx, cfg, S) {

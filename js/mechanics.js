@@ -169,6 +169,7 @@ FP.Mechanics = {
 
   update(dt) {
     const S = FP.State;
+    S.elapsedTime += dt;
     if (S.status !== "playing") return;
 
     const allPortalsActive =
